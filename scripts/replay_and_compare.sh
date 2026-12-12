@@ -3,7 +3,7 @@
 # Replay the two judged recordings into QNX in QEMU and compare each with the Linux reference.
 # Status 0 when both verdicts are pass.
 . "$(dirname "$0")/lib.sh"
-stamp="$(date -u +%H%M%S)"; bad=0; lines=()
+stamp="${STAMP:-$(date -u +%H%M%S)}"; bad=0; lines=()   # STAMP: a fixed suffix for the names of this run
 run() {  # name, recording folder, criteria file
   local name="$1-$stamp" capture result status
   head1 "Replay: $1 (about three minutes; the first one after a build takes longer)"

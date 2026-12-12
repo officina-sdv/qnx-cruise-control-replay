@@ -11,6 +11,7 @@ What the `make` commands at the top of the repository run. Each can also be call
 | `setup.sh` | `make setup` | Makes the Docker network, the two images and the Python environment. No root; safe to run again |
 | `replay_and_compare.sh` | `make replay` | Replays the two judged recordings into QNX and compares each |
 | `fail_demo.sh` | `make fail-demo` | Breaks the component on purpose, replays the fault, expects `fail`, and takes the patch out again |
+| `ci_qnx.sh` | — | What the lab machine runs for a triggered run (`.github/workflows/end-to-end.yml`): build, replay, compare, pages, summary |
 | `lib.sh` | — | Shared lines of the scripts above |
 
 Everything they write goes to the folder `out/` at the top of the repository; `make clean` removes it.

@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0
+# From a push to a verdict. Two jobs:
+#   recorded-evidence  on GitHub's own machine, no QNX: the recorded QNX runs are compared again, the tools' tests run
+#   qnx-in-qemu        on the lab machine (a self-hosted runner): the component is built for QNX 8.0, booted in QEMU,
+#                      fed the recorded drives, and compared with the Linux reference
+# It starts on a push to main or by hand ("Run workflow"). It never starts on a pull request: the lab machine runs
+# only what someone with write access put there (see SECURITY.md).
+name: End to end on QNX
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      defect:
+        description: "Break the component on purpose: the run must end red"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qnx-lab
+  cancel-in-progress: false
+
+jobs:
+  recorded-evidence:
+    name: Recorded evidence (no QNX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the recorded QNX runs with the Linux reference again
+        run: make verify
+      - name: Tests of the tools
+        run: make test
+
+  qnx-in-qemu:
+    name: QNX 8.0 in QEMU (lab machine)
+    needs: recorded-evidence
+    runs-on: [self-hosted, qnx-lab]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false        # keeps out/ (the Python environment) between runs
+      - name: Build for QNX 8.0, replay in QEMU, compare
+        env:
+          DEFECT: ${{ inputs.defect && '1' || '' }}
+        run: scripts/ci_qnx.sh
+      - name: Keep the captures, the results and the pages
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qnx-run-${{ github.run_id }}
+          path: out/ci/
+          if-no-files-found: warn
