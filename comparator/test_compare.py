@@ -719,6 +719,17 @@ class Robust(Case):
         self.assert_only(result, "C-3")
         self.assertIs(result["input_recording"]["verified"], False)
 
+    def test_criteria_that_are_read_but_nested_too_deeply_to_walk_count_as_not_given(self):
+        # A newer Python parses a nesting that the walk over the value cannot follow.
+        deep = []
+        for _ in range(100000):
+            deep = [deep]
+        path = self.write("criteria.json", "[]")
+        with mock.patch.object(compare.validate, "parse", return_value=deep):
+            value, why = compare.read_criteria(path)
+        self.assertIs(value, compare.NOT_GIVEN)
+        self.assertIn("nested too deeply", why)
+
     def test_criteria_nested_too_deeply_to_read_count_as_not_given(self):
         result = self.compare(criteria=self.write("criteria.json", self.deep()))
         self.assert_only(result, "C-4")

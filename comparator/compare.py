@@ -168,11 +168,12 @@ def read_criteria(path):
         return NOT_GIVEN, "the criteria file cannot be read: %s" % error
     try:
         value = validate.parse(data.decode("utf-8"))
+        finite = all_finite(value)  # a newer Python reads a nesting that this walk cannot follow
     except ValueError as error:  # UnicodeDecodeError and JSONDecodeError are ValueErrors
         return NOT_GIVEN, "the criteria are not JSON: %s" % error
     except RecursionError:
         return NOT_GIVEN, "the criteria are " + TOO_DEEP
-    if not all_finite(value):
+    if not finite:
         return NOT_GIVEN, "the criteria hold a number that is not finite as a 64-bit float"
     return value, None
 
@@ -392,13 +393,20 @@ class _WrongCommandLine(Exception):
     pass
 
 
+class _Plain(argparse.HelpFormatter):
+    """No colours. Python 3.14 asks the output streams whether they take colours, and they may be closed."""
+
+    def _set_color(self, color, *more, **named):
+        super()._set_color(False, *more, **named)
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         raise _WrongCommandLine(message)
 
 
 def main(argv):
-    parser = _Parser(prog=NAME, add_help=False, allow_abbrev=False)
+    parser = _Parser(prog=NAME, add_help=False, allow_abbrev=False, formatter_class=_Plain)
     for name in ("--reference", "--candidate", "--result"):
         parser.add_argument(name, required=True)
     for name in ("--criteria", "--recording", "--result-id"):

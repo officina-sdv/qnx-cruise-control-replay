@@ -1075,13 +1075,20 @@ class _WrongCommandLine(Exception):
     pass
 
 
+class _Plain(argparse.HelpFormatter):
+    """No colours. Python 3.14 asks the output streams whether they take colours, and they may be closed."""
+
+    def _set_color(self, color, *more, **named):
+        super()._set_color(False, *more, **named)
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         raise _WrongCommandLine(message)
 
 
 def main(argv):
-    parser = _Parser(prog="make_view.py", add_help=False, allow_abbrev=False)
+    parser = _Parser(prog="make_view.py", add_help=False, allow_abbrev=False, formatter_class=_Plain)
     parser.add_argument("page")
     for name in ("recording", "reference", "candidate", "result"):
         parser.add_argument("--" + name)

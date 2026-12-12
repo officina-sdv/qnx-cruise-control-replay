@@ -5,7 +5,7 @@ Says whether a candidate run gave the outputs of a reference run: **pass**, **fa
 | File | What it is |
 |---|---|
 | `compare.py` | The comparator. Needs only Python 3.10 |
-| `test_compare.py` | 98 tests |
+| `test_compare.py` | 99 tests |
 
 ```sh
 python3 comparator/compare.py \
