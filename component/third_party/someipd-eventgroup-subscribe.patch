@@ -1,0 +1,30 @@
+--- a/score/someipd/impl/remote_network_service.cpp
++++ b/score/someipd/impl/remote_network_service.cpp
+@@ -157,11 +157,23 @@
+                 }
+             });
+ 
+-        // TODO: Do Eventgroup handling. Currently just create one group per event with the same ID.
+-        std::set<vsomeip::eventgroup_t> groups{vsomeip_event_id};
++        // Subscribe using the eventgroups configured for the event (eventgroup_ids),
++        // falling back to one group per event with the event id when not configured.
++        // Mirrors Routing::SetupOfferings, which likewise uses eventgroup_ids for offers.
++        std::set<vsomeip::eventgroup_t> groups;
++        auto const* const eventgroup_ids = event_config->eventgroup_ids();
++        if (eventgroup_ids != nullptr && !eventgroup_ids->empty()) {
++            for (auto group_id : *eventgroup_ids) {
++                groups.insert(group_id);
++            }
++        } else {
++            groups.insert(vsomeip_event_id);
++        }
+         vsomeip_app_->request_event(service_id, instance_id, vsomeip_event_id, groups);
+-        vsomeip_app_->subscribe(service_id, instance_id, vsomeip_event_id,
+-                                service_type_config_->service_version_major());
++        for (const auto eventgroup_id : groups) {
++            vsomeip_app_->subscribe(service_id, instance_id, eventgroup_id,
++                                    service_type_config_->service_version_major());
++        }
+     }
+ }
+ 

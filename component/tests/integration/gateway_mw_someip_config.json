@@ -1,0 +1,75 @@
+{
+  "service_types": [
+    {
+      "service_type_name": "/cruisecontrol/CruiseControlInput",
+      "service_id": 4660,
+      "service_version_major": 0,
+      "service_version_minor": 0,
+      "events": [
+        {
+          "event_name": "sim_clock_sts",
+          "event_id": 30500,
+          "serialization_config_type": "NullSerializerConfig",
+          "serialization_config": { "max_message_size": 4 },
+          "eventgroup_ids": [30500]
+        },
+        {
+          "event_name": "ego_velocity_sts",
+          "event_id": 30501,
+          "serialization_config_type": "NullSerializerConfig",
+          "serialization_config": { "max_message_size": 4 },
+          "eventgroup_ids": [30501]
+        },
+        {
+          "event_name": "ego_delta_speed_sts",
+          "event_id": 30502,
+          "serialization_config_type": "NullSerializerConfig",
+          "serialization_config": { "max_message_size": 4 },
+          "eventgroup_ids": [30502]
+        },
+        {
+          "event_name": "vcu_cc_engage_sts",
+          "event_id": 30503,
+          "serialization_config_type": "NullSerializerConfig",
+          "serialization_config": { "max_message_size": 1 },
+          "eventgroup_ids": [30503]
+        }
+      ],
+      "remote_service_instances": [
+        { "instance_specifier": "cc/input", "instance_id": 1 }
+      ]
+    },
+    {
+      "service_type_name": "/cruisecontrol/CruiseControlOutput",
+      "service_id": 3000,
+      "service_version_major": 1,
+      "service_version_minor": 0,
+      "events": [
+        {
+          "event_name": "adas_cc_target_speed_sts",
+          "event_id": 30600,
+          "serialization_config_type": "NullSerializerConfig",
+          "serialization_config": { "max_message_size": 4 },
+          "eventgroup_ids": [1]
+        },
+        {
+          "event_name": "adas_throttle_req",
+          "event_id": 30601,
+          "serialization_config_type": "NullSerializerConfig",
+          "serialization_config": { "max_message_size": 4 },
+          "eventgroup_ids": [1]
+        },
+        {
+          "event_name": "adas_cc_cancel_req",
+          "event_id": 30603,
+          "serialization_config_type": "NullSerializerConfig",
+          "serialization_config": { "max_message_size": 1 },
+          "eventgroup_ids": [1]
+        }
+      ],
+      "local_service_instances": [
+        { "instance_specifier": "cc/output", "instance_id": 1 }
+      ]
+    }
+  ]
+}

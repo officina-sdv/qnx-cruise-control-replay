@@ -1,0 +1,109 @@
+# Cruise control on QNX 8.0, checked by replay
+
+**When a vehicle function moves to QNX, does it still behave as it did?**
+This repository answers that for one function, with evidence that you can repeat on a laptop.
+
+A cruise-control component (built on Eclipse S-CORE, from the X-Verse simulation project) is built from the same source commit for Linux and for **QNX 8.0**. One drive in a simulator is recorded on Linux. The recording is replayed into the QNX build, which runs in a QNX 8.0 guest in QEMU. The outputs are compared with those of the Linux build, and a comparator says **pass**, **fail** or **invalid**.
+
+```mermaid
+flowchart LR
+    A[Drive in a simulator<br/>on Linux] -->|recorded once| B[(Input recording)]
+    B -->|replay| C[Linux build<br/>of the component]
+    B -->|replay| D[QNX 8.0 build<br/>in QEMU]
+    C --> E[(Reference outputs)]
+    D --> F[(Candidate outputs)]
+    E --> G{Comparator}
+    F --> G
+    G --> H[pass / fail / invalid<br/>and one page that shows why]
+```
+
+## Try it in one minute (no QNX needed)
+
+You need Python 3.10 and `make`.
+
+```sh
+git clone https://github.com/officina-sdv/qnx-cruise-control-replay.git
+cd qnx-cruise-control-replay
+make verify     # compares the recorded QNX runs with the Linux reference again
+make pages      # writes the result pages; open them in a browser
+```
+
+`make verify` prints seven lines, each with the verdict that was recorded and the verdict now. `make` alone lists every command.
+
+## Run it on QNX yourself (about 30 minutes the first time)
+
+You need an x86_64 Linux machine with KVM, Docker, and **your own free QNX licence and QNX SDP 8.0 download**. Neither is in this repository.
+
+```sh
+make check      # says what your machine still needs, and how to get it
+make setup      # prepares what needs no root
+make build      # builds the component for QNX 8.0
+make replay     # replays two recordings into QNX and compares: pass, pass
+make fail-demo  # breaks the component on purpose: fail
+```
+
+The guide with every step explained: [docs/getting-started.md](docs/getting-started.md).
+
+## What was shown
+
+All on QNX 8.0 in QEMU x86_64, on one laptop. Files and checksums: [results/qnx-qemu](results/qnx-qemu/README.md).
+
+| Run | Verdict |
+|---|---|
+| Cruise control engaged and held (two replays) | **pass**, within 100 ms and 0.5 km/h of the Linux build |
+| The vehicle speed signal stops while engaged | **pass**: the QNX build asks to leave cruise control 1,139 ms after the last speed value (Linux: 1,118 to 1,131 ms) |
+| The same fault, with a component deliberately broken by a patch | **fail**: it never asks to leave cruise control |
+| A capture or a recording with one sample removed | **invalid**, never a pass |
+| A drive with speed keys | pass with loose limits; shown only, not judged |
+
+## Who are you?
+
+| You | Start here |
+|---|---|
+| I set up machines and want it running | [docs/getting-started.md](docs/getting-started.md), then [docs/troubleshooting.md](docs/troubleshooting.md) |
+| I write software and want to know how it works | [docs/how-it-works.md](docs/how-it-works.md), then the README of each folder |
+| I decide whether my company should work this way | [docs/for-decision-makers.md](docs/for-decision-makers.md) |
+
+## What this is not
+
+- **Not a closed loop.** The simulator does not run during a replay and the QNX component drives nothing. The recording does not react to what the component asks for.
+- **Not a board.** The target is QEMU. The component did not run on hardware.
+- **Not a timing proof.** The limits (100 ms, 0.5 km/h, 0.25) are as wide as the Linux build differs from itself between two replays, measured on a few runs on one machine. One judged run passed with 0.244 against a limit of 0.25.
+- **Not the same build patch on both sides.** Both builds come from the same source commit. Each has a patch that changes build files only, and the Linux references were built with an earlier version of it, so every result says `same_source: false` ([why](results/qnx-qemu/README.md#same-source-commit-two-build-patches)).
+- **Not a way to remake the recordings.** The recordings and the Linux reference captures are given. The simulator, the recorder and the Linux replay are not in this repository.
+- **Not the same bridge image as you will build.** The captures here went through the bridge with its original prebuilt libraries, which are not published; `bridge/Dockerfile` builds it from public ones ([limits](results/qnx-qemu/README.md#limits)).
+- **Not a safety argument** for the component or for QNX.
+
+## Evidence of QNX use
+
+| What | Where |
+|---|---|
+| The component is built with the QNX toolchain (`qcc` of SDP 8.0) through Bazel, configuration `score-qnx-x86_64` | [`qnx/build.sh`](qnx/build.sh); `component/score.bazelrc/score_toolchain.bazelrc`; the patch that makes the build work with a user's own SDP download and licence: [`qnx/cruise-control-build.patch`](qnx/cruise-control-build.patch) |
+| A QNX 8.0 boot image with the cruise control, its gateway and the SOME/IP daemon, made with `mkifs` | [`qnx/qemu/init_x86_64.build`](qnx/qemu/init_x86_64.build), [`qnx/qemu/BUILD.bazel`](qnx/qemu/BUILD.bazel), [`qnx/qemu/qemu.sh`](qnx/qemu/qemu.sh) |
+| The three programs start and are checked inside the QNX guest (`pidin`, checksums with `openssl`) | [`qnx/qemu/start_stack.sh`](qnx/qemu/start_stack.sh), the guest commands in `qnx/qemu/qemu.sh` |
+| A recorded drive is replayed into the component while it runs on QNX | [`qnx/qemu/replay_qnx.sh`](qnx/qemu/replay_qnx.sh) |
+| Output of runs on QNX 8.0 | Every capture in [`results/qnx-qemu/`](results/qnx-qemu/README.md) carries the line the guest printed, `QNX qnx-score 8.0.0 … x86pc x86_64`, the checksums of the programs, and the QEMU version; [`guest-checksums.txt`](results/qnx-qemu/guest-checksums.txt) was read inside the guest |
+| What the port taught about QNX | The image tool rewrites program headers, so a checksum taken on the host does not name the file on the target ([results page](results/qnx-qemu/README.md#the-files-on-the-target-are-not-byte-identical-to-the-build-output)); SOME/IP discovery needs multicast, so the guest gets a TAP device ([`qnx/qemu/tap_setup.sh`](qnx/qemu/tap_setup.sh)) |
+
+## What is where
+
+| Folder | What it holds |
+|---|---|
+| [`docs/`](docs/README.md) | The guides |
+| [`scripts/`](scripts/README.md) | What the `make` commands run |
+| [`component/`](component/) | The cruise-control component, source only, as exported from its repository |
+| [`qnx/`](qnx/README.md) | Building for QNX 8.0, the QNX image for QEMU, the replay into the guest, the deliberate defect |
+| [`bridge/`](bridge/README.md) | The bridge between Zenoh and SOME/IP that carries the values to and from the component |
+| [`adapter/`](adapter/README.md) | Publishes a recording and captures the outputs |
+| [`interfaces/`](interfaces/README.md) | The three file formats, samples and a validator |
+| [`comparator/`](comparator/README.md) | Pass, fail or invalid |
+| [`view/`](view/README.md) | One HTML page of a run |
+| [`tools/`](tools/README.md) | Checksum manifests; how far apart two captures are |
+| [`recordings/`](recordings/README.md) | The recorded drives and the Linux reference captures |
+| [`results/`](results/README.md) | The QNX captures, the limits and the results |
+
+## Licence and security
+
+Apache-2.0: [LICENSE](LICENSE), [NOTICE](NOTICE). Third-party code of the bridge: [bridge/THIRD_PARTY_NOTICES.md](bridge/THIRD_PARTY_NOTICES.md). The component and the bridge come from the X-Verse project under the same licence.
+
+What the demo opens on your machine, and how to report a problem: [SECURITY.md](SECURITY.md).

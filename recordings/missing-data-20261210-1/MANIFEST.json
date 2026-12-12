@@ -1,0 +1,27 @@
+{
+ "manifest": 1,
+ "files": [
+  {
+   "name": "input-recording.one-sample-removed.jsonl",
+   "sha256": "931210af6d257357c3495fb084b6c1aefe2ddf0bbbb0e9ce38752c7a74533037",
+   "bytes": 233906,
+   "format": "input-recording",
+   "valid": false,
+   "faults": [
+    "IR-6 line 1205: seq of vehicle_speed is 601 and should be 600",
+    "IR-7 the file holds 1230 samples of vehicle_speed and counts says 1231"
+   ]
+  },
+  {
+   "name": "candidate.one-sample-removed.output-capture.jsonl",
+   "sha256": "20e7dd225f33c5688fed83160a7f068084c07c3e6017a21a92616b7bcd393011",
+   "bytes": 37344,
+   "format": "output-capture",
+   "valid": false,
+   "faults": [
+    "OC-6 line 183: seq of target_speed is 91 and should be 90",
+    "OC-7 the file holds 179 samples of target_speed and counts says 180"
+   ]
+  }
+ ]
+}

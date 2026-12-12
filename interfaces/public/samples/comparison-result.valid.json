@@ -1,0 +1,151 @@
+{
+  "format": "comparison-result",
+  "version": 1,
+  "result_id": "example-comparison-1",
+  "created_utc": "2026-12-05T00:00:00Z",
+  "comparator": {
+    "name": "make_samples.py",
+    "version": "1"
+  },
+  "synthetic": true,
+  "input_recording": {
+    "run_id": "example-simulation-run-1",
+    "sha256": "118314fce4b1ee72fbec87dbf647e705d0c8592d8836d7ad58eb2c05a2affaeb",
+    "end_ns": 4000000000,
+    "samples": 27,
+    "synthetic": true,
+    "verified": true,
+    "revisions": {
+      "simulation": "example"
+    }
+  },
+  "reference": {
+    "sha256": "c561618f3698abeeaa3d7cb0f99d6446ddc91096577942c6ffb202ec179bd7f2",
+    "valid": true,
+    "run_id": "example-simulation-run-1",
+    "role": "reference",
+    "source": "live",
+    "synthetic": true,
+    "started_before_zero_ns": 30000000000,
+    "build": {
+      "component": "cruise-control",
+      "source_revision": "example",
+      "patches": [],
+      "toolchain": "example",
+      "binaries": [
+        {
+          "name": "cruise-control",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    "configuration": {},
+    "target": {
+      "os": "linux",
+      "os_version": "example",
+      "arch": "x86_64",
+      "kind": "host",
+      "machine": "example computer"
+    },
+    "end_ns": 4000000000
+  },
+  "candidate": {
+    "sha256": "170baa4f1b22806333bfa7073b23f10ea19ada9220d1f6c7b4499febecac6cbc",
+    "valid": true,
+    "run_id": "example-target-run-1",
+    "role": "candidate",
+    "source": "replay",
+    "synthetic": true,
+    "started_before_zero_ns": 2000000000,
+    "build": {
+      "component": "cruise-control",
+      "source_revision": "example",
+      "patches": [],
+      "toolchain": "example",
+      "binaries": [
+        {
+          "name": "cruise-control",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    "configuration": {},
+    "target": {
+      "os": "qnx",
+      "os_version": "8.0",
+      "arch": "aarch64",
+      "kind": "board",
+      "machine": "example board"
+    },
+    "end_ns": 4000000000,
+    "replay": {
+      "samples_published": 27,
+      "max_lateness_ns": 400000
+    }
+  },
+  "same_source": true,
+  "same_configuration": true,
+  "criteria": {
+    "signals": {
+      "target_speed": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 0.5,
+        "require_samples": true
+      },
+      "acceleration_request": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 0.1,
+        "require_samples": true
+      },
+      "cancel": {
+        "max_time_shift_ns": 100000000,
+        "require_samples": true
+      }
+    },
+    "max_replay_lateness_ns": 1000000
+  },
+  "window_end_ns": 4000000000,
+  "checks": [
+    {
+      "signal": "target_speed",
+      "reference_judged": 11,
+      "candidate_judged": 11,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 11,
+      "candidate_compared": 11,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    },
+    {
+      "signal": "acceleration_request",
+      "reference_judged": 11,
+      "candidate_judged": 11,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 11,
+      "candidate_compared": 11,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    },
+    {
+      "signal": "cancel",
+      "reference_judged": 3,
+      "candidate_judged": 3,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 3,
+      "candidate_compared": 3,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    }
+  ],
+  "verdict": "pass",
+  "reasons": []
+}

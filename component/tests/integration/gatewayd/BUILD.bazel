@@ -1,0 +1,11 @@
+load("@bazel_skylib//rules:native_binary.bzl", "native_binary")
+
+native_binary(
+    name = "gatewayd",
+    src = "@score_someip_gateway//score/gatewayd",
+    data = [
+        "//score/cruise_control:mw_com_config",
+        "//tests/integration:cruise_control_someip_config",
+    ],
+    visibility = ["//visibility:public"],
+)

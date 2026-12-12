@@ -1,0 +1,107 @@
+{
+  "zenoh_to_someip": [
+    {
+      "zenoh_key": "vehicle/status/clock_status",
+      "service_id": 4660,
+      "instance_id": 1,
+      "event_group": 30500,
+      "event_id": 30500,
+      "zenoh_type": "string",
+      "someip_type": "float32",
+      "scale": 1000.0,
+      "byte_order": "native",
+      "_note": "string -> float32, scale 1000 (s -> ms). byte_order native (host LE on x86_64) matches the original bridge's memcpy(&value); set to \"big\" if the SOME/IP ECU expects network byte order."
+    },
+    {
+      "zenoh_key": "vehicle/status/velocity_status",
+      "service_id": 4660,
+      "instance_id": 1,
+      "event_group": 30501,
+      "event_id": 30501,
+      "zenoh_type": "string",
+      "someip_type": "float32",
+      "byte_order": "native"
+    },
+    {
+      "zenoh_key": "vehicle/control/delta_speed",
+      "service_id": 4660,
+      "instance_id": 1,
+      "event_group": 30502,
+      "event_id": 30502,
+      "zenoh_type": "string",
+      "someip_type": "float32",
+      "byte_order": "native",
+      "_note": "Special-cased in someip_bridge.cpp publish (dedup + reset pulse). Types here are informational; the special-case path owns the float parse."
+    },
+    {
+      "zenoh_key": "vcu/control/cc_engage_sts",
+      "service_id": 4660,
+      "instance_id": 1,
+      "event_group": 30503,
+      "event_id": 30503,
+      "zenoh_type": "string",
+      "someip_type": "bool",
+      "byte_order": "native"
+    },
+    {
+      "zenoh_key": "adas/radar_sensor/near_obstacle_distance",
+      "service_id": 4660,
+      "instance_id": 1,
+      "event_group": 30504,
+      "event_id": 63272,
+      "zenoh_type": "string",
+      "someip_type": "float32",
+      "byte_order": "big",
+      "_note": "string -> float32, near obstacle distance in meters (-1.0 = no detection). Consumer: the Adaptive AUTOSAR radar fusion ECU (external_hackathon_ecus/adaptive_autosar, RadarService RadarDistanceEvent). Event 63272 = 0xF728: CAPI puts its ARXML EVENT-ID 0x7728 + 0x8000 on the wire. byte_order big: CAPI deserializes SOME/IP float32 in network byte order. No S-CORE consumer."
+    }
+  ],
+  "someip_to_zenoh": [
+    {
+      "service_id": 3000,
+      "instance_id": 1,
+      "major": 1,
+      "event_group": 1,
+      "event_id": 30600,
+      "zenoh_key": "adas/cruise_control/target_speed",
+      "someip_type": "float32",
+      "zenoh_type": "string",
+      "byte_order": "native",
+      "_note": "Published on Zenoh as an ASCII string (e.g. '64.8'): the ecosystem consumers (vcu_zenoh _parse_value, carla virtual_vehicle) parse every incoming payload as utf-8 text (float(payload)), so raw float32 bytes are unreadable to them. The simulink pid_controller (the pre-bridge provider) also published strings."
+    },
+    {
+      "service_id": 3000,
+      "instance_id": 1,
+      "major": 1,
+      "event_group": 1,
+      "event_id": 30601,
+      "zenoh_key": "adas/cruise_control/thruttle_req",
+      "someip_type": "float32",
+      "zenoh_type": "string",
+      "byte_order": "native",
+      "_note": "Published on Zenoh as an ASCII string (e.g. '2.0'): vcu_zenoh and carla virtual_vehicle parse every incoming payload as utf-8 text; raw float32 bytes crash their float(payload) parsing."
+    },
+    {
+      "service_id": 3000,
+      "instance_id": 1,
+      "major": 1,
+      "event_group": 1,
+      "event_id": 30603,
+      "zenoh_key": "adas/cruise_control/cancel_req",
+      "someip_type": "bool",
+      "zenoh_type": "string",
+      "byte_order": "native",
+      "_note": "S-CORE cruise control requests the VCU to disengage cruise ('true') after the vehicle speed signal is lost (same condition as DTC CC.LostCommunication). Repeated each 50 ms cycle until the VCU reports disengaged; 'false' once when released. Published as 'true'/'false' text for vcu_zenoh."
+    },
+    {
+      "service_id": 3001,
+      "instance_id": 1,
+      "event_group": 1,
+      "event_id": 63370,
+      "zenoh_key": "adas/radar_fusion/near_obstacle_level",
+      "someip_type": "uint8",
+      "zenoh_type": "string",
+      "byte_order": "native",
+      "_note": "Provider: the Adaptive AUTOSAR radar fusion ECU (external_hackathon_ecus/adaptive_autosar, WarningService 0x0BB9/1 WarningLevelEvent; 0x0BB8 = 3000 is S-CORE's service). Event 63370 = 0xF78A: CAPI ARXML EVENT-ID 0x778A + 0x8000. ADAS near obstacle distance level 0..3 (0=no obstacle, 1=<30 m, 2=<15 m, 3=<5 m). The vECU publishes the zone as a 1-byte uint8; the bridge converts uint8 -> string ('0'..'3'); the Android cluster does payload.toIntOrNull() + WarningLevel::fromRaw(0..3) to update the ADAS screen. byte_order is native (irrelevant for a 1-byte value). The bridge does type conversion only — the 30/15/5 m -> 0..3 threshold step must live in the vECU (as it does in the app's own adas_fusion_simulator.py)."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "CCEC",
+  "appDesc": "Cruise Control ECU",
+  "logLevel": "kDebug",
+  "logLevelThresholdConsole": "kDebug",
+  "logMode": "kRemote|kConsole",
+  "dynamicDatarouterIdentifiers" : true
+}

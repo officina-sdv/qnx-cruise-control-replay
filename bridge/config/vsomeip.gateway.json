@@ -1,0 +1,24 @@
+{
+  "unicast": "172.31.42.2",
+  "logging": {
+    "level": "debug",
+    "console": "true"
+  },
+  "applications": [
+    { "name": "gateway", "id": "0x0101" }
+  ],
+  "routing": "gateway",
+  "services": [
+    {
+      "service": "4660",
+      "instance": "1",
+      "unreliable": "30511"
+    }
+  ],
+  "service-discovery": {
+    "enable": "true",
+    "multicast": "224.0.0.1",
+    "port": "30490",
+    "protocol": "udp"
+  }
+}

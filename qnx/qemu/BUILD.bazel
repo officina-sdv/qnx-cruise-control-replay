@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copied into the cruise-control working copy as //hackathon_qemu by qemu.sh.
+
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files")
+load("@score_rules_imagefs//rules/qnx:ifs.bzl", "qnx_ifs")
+
+cc_binary(
+    name = "hello",
+    srcs = ["hello.c"],
+)
+
+pkg_files(
+    name = "programs",
+    srcs = [
+        ":hello",
+        "//score/cruise_control:cruise_control_main",
+        "@score_someip_gateway//score/gatewayd",
+        "@score_someip_gateway//score/someipd",
+        "start_stack.sh",
+    ],
+    attributes = pkg_attributes(mode = "0755"),
+    prefix = "/opt/officina",
+)
+
+pkg_files(
+    name = "config",
+    srcs = [
+        "logging.json",
+        "mw_com_config.json",
+        "someip_config.bin",
+        "vsomeip.json.in",
+    ],
+    prefix = "/opt/officina/config",
+)
+
+# Shared libraries of gatewayd and someipd, copied from the build output by qemu.sh.
+pkg_files(
+    name = "libraries",
+    srcs = glob(["lib/*"]),
+    prefix = "/opt/officina/lib",
+)
+
+qnx_ifs(
+    name = "image",
+    out = "officina_qnx_x86_64.ifs",
+    build_file = "init_x86_64.build",
+    srcs = [
+        ":config",
+        ":libraries",
+        ":programs",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:qnx",
+    ],
+)

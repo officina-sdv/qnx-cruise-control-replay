@@ -1,0 +1,48 @@
+{
+    "unicast": "172.31.42.3",
+    "logging": {
+        "level": "debug",
+        "console": "true",
+        "file": {
+            "enable": "false",
+            "path": "/var/log/vsomeip.log"
+        },
+        "dlt": "false"
+    },
+    "applications": [
+        {
+            "name": "someipd",
+            "id": "0x0100"
+        }
+    ],
+    "routing": "someipd",
+    "services": [
+        {
+            "service": 3000,
+            "instance": 1,
+            "reliable": { "port": 30512 },
+            "unreliable": "30513",
+            "events": [
+                { "event": 30600, "is_field": false, "is_reliable": false },
+                { "event": 30601, "is_field": false, "is_reliable": false },
+                { "event": 30603, "is_field": false, "is_reliable": false }
+            ],
+            "eventgroups": [
+                {
+                    "eventgroup": 1,
+                    "events": [
+                        30600,
+                        30601,
+                        30603
+                    ]
+                }
+            ]
+        }
+    ],
+    "service-discovery": {
+        "enable": "true",
+        "multicast": "224.0.0.1",
+        "port": "30490",
+        "protocol": "udp"
+    }
+}

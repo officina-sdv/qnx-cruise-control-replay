@@ -1,0 +1,11 @@
+--- a/toolchains/qnx/toolchains.bzl
++++ b/toolchains/qnx/toolchains.bzl
+@@ -24,7 +24,7 @@
+         "QNX_HOST": "/proc/self/cwd/" + ctx.file.host_dir.path,
+         "QNX_TARGET": "/proc/self/cwd/" + ctx.file.target_dir.path,
+         "QNX_CONFIGURATION_EXCLUSIVE": "/var/tmp/.qnx",
+-        "QNX_SHARED_LICENSE_FILE": "/opt/score_qnx/license/licenses",
++        "QNX_SHARED_LICENSE_FILE": ctx.configuration.default_shell_env.get("QNX_SHARED_LICENSE_FILE", "/opt/score_qnx/license/licenses"),
+         "PATH": "/proc/self/cwd/" + ctx.file.host_dir.path + "/usr/bin",
+     }
+ 

@@ -1,0 +1,11 @@
+{"type":"header","format":"output-capture","version":1,"run_id":"example-target-run-1","started_utc":"2026-12-05T00:00:00Z","synthetic":true,"role":"candidate","source":"replay","input_recording":{"run_id":"example-simulation-run-1","sha256":"118314fce4b1ee72fbec87dbf647e705d0c8592d8836d7ad58eb2c05a2affaeb","end_ns":4000000000,"samples":27,"synthetic":true},"started_before_zero_ns":2000000000,"capture_tool":{"name":"make_samples.py","version":"1"},"build":{"component":"cruise-control","source_revision":"example","patches":[],"toolchain":"example","binaries":[{"name":"cruise-control","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]},"configuration":{},"target":{"os":"qnx","os_version":"8.0","arch":"aarch64","kind":"board","machine":"example board"},"notes":"Hand-made example. Not a capture of a real run."}
+{"type":"sample","t_ns":570000000,"signal":"target_speed","seq":0,"value":50.0}
+{"type":"sample","t_ns":570000000,"signal":"acceleration_request","seq":0,"value":0.03}
+{"type":"sample","t_ns":820000000,"signal":"target_speed","seq":1,"value":50.0}
+{"type":"sample","t_ns":820000000,"signal":"acceleration_request","seq":1,"value":0.05}
+{"type":"sample","t_ns":1070000000,"signal":"target_speed","seq":2,"value":55.0}
+{"type":"sample","t_ns":1070000000,"signal":"acceleration_request","seq":2,"value":1.33}
+{"type":"sample","t_ns":1320000000,"signal":"target_speed","seq":3,"value":55.0}
+{"type":"sample","t_ns":1320000000,"signal":"acceleration_request","seq":3,"value":1.23}
+{"type":"sample","t_ns":1570000000,"signal":"target_speed","seq":4,"value":55.0}
+{"type":"sample","t_ns":1570000000,"signal":"acceleration_request","seq":4,"value":1.03}

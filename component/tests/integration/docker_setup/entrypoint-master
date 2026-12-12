@@ -1,0 +1,99 @@
+#!/bin/bash
+
+# *******************************************************************************
+# Copyright (c) 2025 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+
+set -Eeuo pipefail
+
+cd /home/source
+route add -net 224.0.0.0/4 dev eth0
+
+export MW_LOG_CONFIG_FILE=/home/source/score/cruise_control/config/logging.json
+export VSOMEIP_CONFIGURATION=/home/source/tests/integration/vsomeip.json
+
+CONFIG_BIN="/home/source/bazel-bin/tests/integration/cruise_control_someip_config.bin"
+if [[ ! -f "$CONFIG_BIN" ]]; then
+    echo "ERROR: generated SOME/IP config not found at $CONFIG_BIN" >&2
+    exit 1
+fi
+
+mkdir -p /tmp/score-integration
+cp -f "$CONFIG_BIN" /tmp/score-integration/gatewayd_config.bin
+cp -f /home/source/score/cruise_control/config/mw_com_config.json \
+	/tmp/score-integration/gatewayd_mw_com_config.json
+cp -f /home/source/score/cruise_control/config/mw_com_config.json \
+	/tmp/score-integration/someipd_mw_com_config.json
+
+export SCORE_GATEWAY_CONFIG=/tmp/score-integration/gatewayd_config.bin
+export SCORE_GATEWAY_MANIFEST=/tmp/score-integration/gatewayd_mw_com_config.json
+export SCORE_SOMEIP_MANIFEST=/tmp/score-integration/someipd_mw_com_config.json
+export SCORE_GATEWAYD_BIN=/home/source/bazel-bin/tests/integration/gatewayd/gatewayd.exe
+export SCORE_SOMEIPD_BIN=/home/source/bazel-bin/tests/integration/someipd/someipd.exe
+GATEWAY_LAUNCHER=/home/source/tests/integration/run_gateway.sh
+if [[ ! -x "$GATEWAY_LAUNCHER" ]]; then
+	echo "ERROR: gateway launcher not found or not executable: $GATEWAY_LAUNCHER" >&2
+	exit 1
+fi
+
+someipd_log=/tmp/cc-someipd.log
+gatewayd_log=/tmp/cc-gatewayd.log
+someipd_pid=
+gatewayd_pid=
+tail_pid=
+
+cleanup() {
+	trap - EXIT INT TERM
+	for pid in "$gatewayd_pid" "$someipd_pid" "$tail_pid"; do
+		if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+			kill -TERM "$pid" 2>/dev/null || true
+		fi
+	done
+	for pid in "$gatewayd_pid" "$someipd_pid" "$tail_pid"; do
+		if [[ -n "$pid" ]]; then
+			wait "$pid" 2>/dev/null || true
+		fi
+	done
+}
+
+trap cleanup EXIT INT TERM
+trap 'exit 0' INT TERM
+
+# gatewayd must start before someipd. Both daemons stay in this container
+# because their IPC channel is local to the container.
+"$GATEWAY_LAUNCHER" gatewayd >"$gatewayd_log" 2>&1 &
+gatewayd_pid=$!
+
+for attempt in {1..5}; do
+	if ! kill -0 "$gatewayd_pid" 2>/dev/null; then
+		echo "gatewayd exited during startup" >&2
+		exit 1
+	fi
+	sleep 1
+done
+
+"$GATEWAY_LAUNCHER" someipd >"$someipd_log" 2>&1 &
+someipd_pid=$!
+
+tail -F "$someipd_log" "$gatewayd_log" &
+tail_pid=$!
+
+for attempt in {1..5}; do
+	if ! kill -0 "$someipd_pid" 2>/dev/null || ! kill -0 "$gatewayd_pid" 2>/dev/null; then
+		echo "someipd or gatewayd exited during startup" >&2
+		exit 1
+	fi
+	sleep 1
+done
+
+echo "someipd and gatewayd are running; start applications with docker exec"
+wait

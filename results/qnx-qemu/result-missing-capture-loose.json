@@ -1,0 +1,92 @@
+{
+  "format": "comparison-result",
+  "version": 1,
+  "result_id": "missing-capture-loose-20261211",
+  "created_utc": "2026-12-11T21:35:31Z",
+  "comparator": {
+    "name": "compare.py",
+    "version": "1"
+  },
+  "synthetic": true,
+  "input_recording": null,
+  "reference": {
+    "sha256": "4f121bd3c8edae82c3a9d0b0533dd02d947d13f15eda3304f6d026caa76c2d20",
+    "valid": true,
+    "run_id": "linux-nominal-20261210-r1",
+    "role": "reference",
+    "source": "replay",
+    "synthetic": false,
+    "started_before_zero_ns": 15000231816,
+    "build": {
+      "component": "cruise_control_main",
+      "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+      "patches": [
+        "b052d4c924e57e9e3247d3bd786f0e7b37f32d6c939cd6166cde66d7e9ab8b83"
+      ],
+      "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+      "binaries": [
+        {
+          "name": "cruise_control_main",
+          "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+        },
+        {
+          "name": "gatewayd.exe",
+          "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+        },
+        {
+          "name": "someipd.exe",
+          "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+        }
+      ]
+    },
+    "configuration": {
+      "CRUISE_DEBOUNCE_FAILED_MS": "100",
+      "CRUISE_DEBOUNCE_PASSED_MS": "150",
+      "CRUISE_SIGNAL_BUDGET_MS": "1000",
+      "CRUISE_STARTUP_GRACE_MS": "2000"
+    },
+    "target": {
+      "os": "linux",
+      "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+      "arch": "x86_64",
+      "kind": "host",
+      "machine": "container of docker_setup-adas_score:latest 16c7a14c7a98 on a laptop, Intel(R) Core(TM) i9-14900HX"
+    },
+    "end_ns": 20712325883,
+    "replay": {
+      "samples_published": 2466,
+      "max_lateness_ns": 289767
+    }
+  },
+  "candidate": {
+    "sha256": "baff26d6481a695f6b4d76165de2630896a7d3941013c5c8e566247336850e63",
+    "valid": false
+  },
+  "same_source": null,
+  "same_configuration": null,
+  "criteria": {
+    "signals": {
+      "target_speed": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 20,
+        "require_samples": true
+      },
+      "acceleration_request": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 0.75,
+        "require_samples": true
+      },
+      "cancel": {
+        "max_time_shift_ns": 100000000,
+        "require_samples": false
+      }
+    },
+    "max_replay_lateness_ns": 2000000
+  },
+  "window_end_ns": null,
+  "checks": [],
+  "verdict": "invalid",
+  "reasons": [
+    "C-1: the candidate capture is invalid: OC-6 line 183: seq of target_speed is 91 and should be 90; OC-7 the file holds 177 samples of target_speed and counts says 178"
+  ]
+}

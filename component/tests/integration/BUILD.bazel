@@ -1,0 +1,24 @@
+# *******************************************************************************
+# Copyright (c) 2025 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+
+"""Shared config targets used by the manual Docker Compose system test."""
+
+load("@score_someip_gateway//bazel/tools:someip_config.bzl", "generate_someip_config_bin")
+
+package(default_visibility = ["//visibility:public"])
+
+generate_someip_config_bin(
+    name = "cruise_control_someip_config",
+    json = "gateway_mw_someip_config.json",
+    output = "cruise_control_someip_config.bin",
+)

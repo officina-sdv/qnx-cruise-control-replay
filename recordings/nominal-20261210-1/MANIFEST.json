@@ -1,0 +1,337 @@
+{
+ "manifest": 1,
+ "files": [
+  {
+   "name": "input-recording.jsonl",
+   "sha256": "bd3bc52d941fd8d05ece04a3a2293cbe8a64e3e2dcea1d41c70969f79a78e9cd",
+   "bytes": 234004,
+   "format": "input-recording",
+   "valid": true,
+   "run_id": "nominal-20261210-1",
+   "started_utc": "2026-12-10T12:56:57Z",
+   "synthetic": false,
+   "revisions": {
+    "x-verse": "47ac5539eac7ccb3f089b4bca58a5e891ce57372",
+    "x-verse vecu/s-core": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+    "x-verse bridges/someip": "70cdbf8f1fa34e4369684ffd974b0247d5be7cb7",
+    "x-verse bridges/carla": "553c66b5d6e52c1777e19050d048cefbb103134e",
+    "x-verse vecu/vcu_zenoh": "c15aea204c7054f683420f240d6fb44dc74e9226"
+   },
+   "settings": {
+    "simulator": "CARLA 0.9.15, Epic quality, off screen, RPC port 62000",
+    "started by": "run_nominal.sh: router, simulator, VCU, bridge, component, manual control, virtual vehicle",
+    "keys": "drive_nominal.py --place: W to 18 km/h, C, X, Z, S, 3 s between them",
+    "zenoh router": "eclipse/zenoh:1.3.4",
+    "images": "docker_setup-adas_score:latest 16c7a14c7a98 zenoh-someip-bridge:latest f6a4f488ad51"
+   },
+   "signal_loss": [],
+   "end_ns": 19712243059,
+   "counts": {
+    "sim_time": 1231,
+    "vehicle_speed": 1231,
+    "speed_adjustment": 2,
+    "cruise_engaged": 2
+   }
+  },
+  {
+   "name": "linux-reference.output-capture.jsonl",
+   "sha256": "4f121bd3c8edae82c3a9d0b0533dd02d947d13f15eda3304f6d026caa76c2d20",
+   "bytes": 37449,
+   "format": "output-capture",
+   "valid": true,
+   "run_id": "linux-nominal-20261210-r1",
+   "started_utc": "2026-12-10T13:24:24Z",
+   "synthetic": false,
+   "role": "reference",
+   "source": "replay",
+   "started_before_zero_ns": 15000231816,
+   "build": {
+    "component": "cruise_control_main",
+    "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+    "patches": [
+     "b052d4c924e57e9e3247d3bd786f0e7b37f32d6c939cd6166cde66d7e9ab8b83"
+    ],
+    "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+    "binaries": [
+     {
+      "name": "cruise_control_main",
+      "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+     },
+     {
+      "name": "gatewayd.exe",
+      "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+     },
+     {
+      "name": "someipd.exe",
+      "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+     }
+    ]
+   },
+   "configuration": {
+    "CRUISE_DEBOUNCE_FAILED_MS": "100",
+    "CRUISE_DEBOUNCE_PASSED_MS": "150",
+    "CRUISE_SIGNAL_BUDGET_MS": "1000",
+    "CRUISE_STARTUP_GRACE_MS": "2000"
+   },
+   "target": {
+    "os": "linux",
+    "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+    "arch": "x86_64",
+    "kind": "host",
+    "machine": "container of docker_setup-adas_score:latest 16c7a14c7a98 on a laptop, Intel(R) Core(TM) i9-14900HX"
+   },
+   "input_recording_sha256": "bd3bc52d941fd8d05ece04a3a2293cbe8a64e3e2dcea1d41c70969f79a78e9cd",
+   "replay": {
+    "samples_published": 2466,
+    "max_lateness_ns": 289767
+   },
+   "end_ns": 20712325883,
+   "counts": {
+    "target_speed": 180,
+    "acceleration_request": 180,
+    "cancel": 0
+   },
+   "input_recording_in_this_manifest": true
+  },
+  {
+   "name": "linux-repeat-1.output-capture.jsonl",
+   "sha256": "53632eb54af8b44c71b2afda187f14e54ee147f2e6f6e5caa9abad0817f54984",
+   "bytes": 37489,
+   "format": "output-capture",
+   "valid": true,
+   "run_id": "linux-nominal-20261210-r2",
+   "started_utc": "2026-12-10T13:26:34Z",
+   "synthetic": false,
+   "role": "candidate",
+   "source": "replay",
+   "started_before_zero_ns": 15000095950,
+   "build": {
+    "component": "cruise_control_main",
+    "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+    "patches": [
+     "b052d4c924e57e9e3247d3bd786f0e7b37f32d6c939cd6166cde66d7e9ab8b83"
+    ],
+    "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+    "binaries": [
+     {
+      "name": "cruise_control_main",
+      "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+     },
+     {
+      "name": "gatewayd.exe",
+      "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+     },
+     {
+      "name": "someipd.exe",
+      "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+     }
+    ]
+   },
+   "configuration": {
+    "CRUISE_DEBOUNCE_FAILED_MS": "100",
+    "CRUISE_DEBOUNCE_PASSED_MS": "150",
+    "CRUISE_SIGNAL_BUDGET_MS": "1000",
+    "CRUISE_STARTUP_GRACE_MS": "2000"
+   },
+   "target": {
+    "os": "linux",
+    "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+    "arch": "x86_64",
+    "kind": "host",
+    "machine": "container of docker_setup-adas_score:latest 16c7a14c7a98 on a laptop, Intel(R) Core(TM) i9-14900HX"
+   },
+   "input_recording_sha256": "bd3bc52d941fd8d05ece04a3a2293cbe8a64e3e2dcea1d41c70969f79a78e9cd",
+   "replay": {
+    "samples_published": 2466,
+    "max_lateness_ns": 304178
+   },
+   "end_ns": 20712382719,
+   "counts": {
+    "target_speed": 180,
+    "acceleration_request": 180,
+    "cancel": 0
+   },
+   "input_recording_in_this_manifest": true
+  },
+  {
+   "name": "linux-repeat-2.output-capture.jsonl",
+   "sha256": "4826589d1b39a8e25dce7ba24f8e5b828bd320c29abc263f5222cb9ccec83b8f",
+   "bytes": 37440,
+   "format": "output-capture",
+   "valid": true,
+   "run_id": "linux-nominal-20261210-r3",
+   "started_utc": "2026-12-10T13:28:40Z",
+   "synthetic": false,
+   "role": "candidate",
+   "source": "replay",
+   "started_before_zero_ns": 15000097090,
+   "build": {
+    "component": "cruise_control_main",
+    "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+    "patches": [
+     "b052d4c924e57e9e3247d3bd786f0e7b37f32d6c939cd6166cde66d7e9ab8b83"
+    ],
+    "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+    "binaries": [
+     {
+      "name": "cruise_control_main",
+      "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+     },
+     {
+      "name": "gatewayd.exe",
+      "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+     },
+     {
+      "name": "someipd.exe",
+      "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+     }
+    ]
+   },
+   "configuration": {
+    "CRUISE_DEBOUNCE_FAILED_MS": "100",
+    "CRUISE_DEBOUNCE_PASSED_MS": "150",
+    "CRUISE_SIGNAL_BUDGET_MS": "1000",
+    "CRUISE_STARTUP_GRACE_MS": "2000"
+   },
+   "target": {
+    "os": "linux",
+    "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+    "arch": "x86_64",
+    "kind": "host",
+    "machine": "container of docker_setup-adas_score:latest 16c7a14c7a98 on a laptop, Intel(R) Core(TM) i9-14900HX"
+   },
+   "input_recording_sha256": "bd3bc52d941fd8d05ece04a3a2293cbe8a64e3e2dcea1d41c70969f79a78e9cd",
+   "replay": {
+    "samples_published": 2466,
+    "max_lateness_ns": 362970
+   },
+   "end_ns": 20712331143,
+   "counts": {
+    "target_speed": 180,
+    "acceleration_request": 180,
+    "cancel": 0
+   },
+   "input_recording_in_this_manifest": true
+  },
+  {
+   "name": "linux-repeat-3.output-capture.jsonl",
+   "sha256": "214b8bc9f345b7833354ae02eb23c238d9da0df2bc2f7a670c6f208444d931c5",
+   "bytes": 37452,
+   "format": "output-capture",
+   "valid": true,
+   "run_id": "linux-nominal-20261210-r4",
+   "started_utc": "2026-12-10T13:30:28Z",
+   "synthetic": false,
+   "role": "candidate",
+   "source": "replay",
+   "started_before_zero_ns": 15000079626,
+   "build": {
+    "component": "cruise_control_main",
+    "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+    "patches": [
+     "b052d4c924e57e9e3247d3bd786f0e7b37f32d6c939cd6166cde66d7e9ab8b83"
+    ],
+    "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+    "binaries": [
+     {
+      "name": "cruise_control_main",
+      "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+     },
+     {
+      "name": "gatewayd.exe",
+      "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+     },
+     {
+      "name": "someipd.exe",
+      "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+     }
+    ]
+   },
+   "configuration": {
+    "CRUISE_DEBOUNCE_FAILED_MS": "100",
+    "CRUISE_DEBOUNCE_PASSED_MS": "150",
+    "CRUISE_SIGNAL_BUDGET_MS": "1000",
+    "CRUISE_STARTUP_GRACE_MS": "2000"
+   },
+   "target": {
+    "os": "linux",
+    "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+    "arch": "x86_64",
+    "kind": "host",
+    "machine": "container of docker_setup-adas_score:latest 16c7a14c7a98 on a laptop, Intel(R) Core(TM) i9-14900HX"
+   },
+   "input_recording_sha256": "bd3bc52d941fd8d05ece04a3a2293cbe8a64e3e2dcea1d41c70969f79a78e9cd",
+   "replay": {
+    "samples_published": 2466,
+    "max_lateness_ns": 306367
+   },
+   "end_ns": 20712429914,
+   "counts": {
+    "target_speed": 180,
+    "acceleration_request": 180,
+    "cancel": 0
+   },
+   "input_recording_in_this_manifest": true
+  },
+  {
+   "name": "linux-repeat-4.output-capture.jsonl",
+   "sha256": "a7ab5d50fea17df914b60c8a3e77e84d9fa6fb2498f82daf6043e6240bbe6333",
+   "bytes": 37450,
+   "format": "output-capture",
+   "valid": true,
+   "run_id": "linux-nominal-20261210-r5",
+   "started_utc": "2026-12-10T13:32:04Z",
+   "synthetic": false,
+   "role": "candidate",
+   "source": "replay",
+   "started_before_zero_ns": 15000102330,
+   "build": {
+    "component": "cruise_control_main",
+    "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+    "patches": [
+     "b052d4c924e57e9e3247d3bd786f0e7b37f32d6c939cd6166cde66d7e9ab8b83"
+    ],
+    "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+    "binaries": [
+     {
+      "name": "cruise_control_main",
+      "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+     },
+     {
+      "name": "gatewayd.exe",
+      "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+     },
+     {
+      "name": "someipd.exe",
+      "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+     }
+    ]
+   },
+   "configuration": {
+    "CRUISE_DEBOUNCE_FAILED_MS": "100",
+    "CRUISE_DEBOUNCE_PASSED_MS": "150",
+    "CRUISE_SIGNAL_BUDGET_MS": "1000",
+    "CRUISE_STARTUP_GRACE_MS": "2000"
+   },
+   "target": {
+    "os": "linux",
+    "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+    "arch": "x86_64",
+    "kind": "host",
+    "machine": "container of docker_setup-adas_score:latest 16c7a14c7a98 on a laptop, Intel(R) Core(TM) i9-14900HX"
+   },
+   "input_recording_sha256": "bd3bc52d941fd8d05ece04a3a2293cbe8a64e3e2dcea1d41c70969f79a78e9cd",
+   "replay": {
+    "samples_published": 2466,
+    "max_lateness_ns": 347938
+   },
+   "end_ns": 20712353718,
+   "counts": {
+    "target_speed": 180,
+    "acceleration_request": 180,
+    "cancel": 0
+   },
+   "input_recording_in_this_manifest": true
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+# SHA-256 read inside the QNX guest with 'openssl dgst -sha256 -r', 2026-12-11T21:54Z (qemu.sh checksums)
+# Guest: QNX qnx-score 8.0.0 2026/02/27-11:02:56EST x86pc x86_64; image sha256 f06f23375fa281fef34e72e19cacc202cdbaca6b127034cb918427a929d3f53a
+# Folder in the guest: /opt/officina
+fb05706a1a508bc9282cf2b8804d056cc777ea8b963b16d02959cc865c43331d  cruise_control_main
+01919ba3894a60104e82b726531795da24d6c91cd1b8d15c4bf17ee06d8b02e3  gatewayd
+622cf941395c813874d4f61c6d9f786112933430ef1da66cd612b744b912315e  someipd
+7f166cace6643d758b6bcdd82331ab918f7608048b7478e871f602fc49eece40  start_stack.sh
+d2ed2f3898f1860a19991e6151a2e3f3ee3646f25a4c9053f1ec8748c60e853f  config/logging.json
+5bbacefccf61ea8956fd698d0f5a2c2cd773f239f489d667d426145b953e51a1  config/mw_com_config.json
+bce54f00031ba9fccda9acac832e2165b9705d47c84f42fe3336e8d92349d620  config/someip_config.bin
+c0cfd643c03910c1edaa0d23815dd4345a93d5240d62dba01ab8ba44290048c5  config/vsomeip.json.in
+5921f99ec9d4cdb75c81e855b6af773fa89d02e13029cd775d98a961da72ee58  lib/libvsomeip3-cfg.so
+5921f99ec9d4cdb75c81e855b6af773fa89d02e13029cd775d98a961da72ee58  lib/libvsomeip3-cfg.so.3
+c717d8209d3aa459b6c9f85f459cf2364d854ab2cd4326f4a429a4f198577981  lib/libvsomeip3-e2e.so
+c717d8209d3aa459b6c9f85f459cf2364d854ab2cd4326f4a429a4f198577981  lib/libvsomeip3-e2e.so.3
+fed5e355bb5b0bace5125e95f1eebab7049adc3fedb6b87c387d82068fb50d57  lib/libvsomeip3-sd.so
+fed5e355bb5b0bace5125e95f1eebab7049adc3fedb6b87c387d82068fb50d57  lib/libvsomeip3-sd.so.3
+3330ff5b73cd9635fcc5d140b6987f376bc08406aa647e223cf130ea4a6de58d  lib/libvsomeip3.so
+3330ff5b73cd9635fcc5d140b6987f376bc08406aa647e223cf130ea4a6de58d  lib/libvsomeip3.so.3
+fbf298ef8c6b40695dd8d4394c783835e598f1ce48abb87b3e3bc37c672a3d20  lib/score_com_serializer.so

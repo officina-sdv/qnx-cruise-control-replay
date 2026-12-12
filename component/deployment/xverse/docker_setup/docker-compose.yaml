@@ -1,0 +1,74 @@
+# *******************************************************************************
+# Copyright (c) 2025 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+
+services:
+  adas_score:
+    # 2gb is probably too much, to be revised after gatewayd, someipd and cruise control are working without issues 
+    image: ${SCORE_RUNTIME_IMAGE:-docker_setup-adas_score:latest}
+    shm_size: 2gb
+    build:
+      context: ../../..
+      dockerfile: deployment/xverse/docker_setup/Dockerfile
+      args:
+        http_proxy: ${http_proxy}
+        https_proxy: ${https_proxy}
+        no_proxy: ${no_proxy}
+
+    cap_add:
+      - NET_ADMIN
+
+    environment:
+      GLOBAL_TIMEOUT: "240 minutes"
+      SDV_DIAGNOSTIC_LISTEN: "0.0.0.0:7691"
+
+    # X-Verse SOME/IP network: S-CORE is its own SOME/IP ECU with its own address
+    # (the "unicast" of vsomeip.json); someipd finds the Zenoh-SOME/IP bridge
+    # (172.31.42.2) and the other ECUs with SOME/IP-SD over this network.
+    # NET_ADMIN (above) lets the entrypoint add the SD multicast route in the
+    # container's own network namespace. The SOVD server stays reachable on the
+    # host at :7691.
+    networks:
+      xverse-someip:
+        ipv4_address: ${SCORE_SOMEIP_IP:-172.31.42.3}
+    ports:
+      - "7691:7691"
+
+    security_opt:
+      - seccomp:unconfined
+
+    ulimits:
+      core: -1
+
+    # We need to mount the Bazel cache so the container can reuse build artifacts generated in 
+    # the devcontainer.
+    #
+    # /tmp is the container's own: the vsomeip and LoLa IPC between someipd, gatewayd and
+    # cruise_control stays inside this ECU; the bridge talks SOME/IP over the network.
+    volumes:
+      - ${SOURCE_DIR:-../../..}:/home/source
+      - bazel-cache:/var/cache/bazel
+      - ${OPENSOVD_DIR:-../../../.local/opensovd}/.local/fault-profile:/home/diagnostics:ro
+      - ${OPENSOVD_DIR:-../../../.local/opensovd}/.local/score-fault-storage:/home/fault-storage
+
+    entrypoint: >
+      setarch -R deployment/xverse/docker_setup/entrypoint.sh
+
+networks:
+  xverse-someip:
+    external: true
+    name: ${SOMEIP_NETWORK:-xverse-someip}
+
+volumes:
+  bazel-cache:
+    external: true
+    name: ${SCORE_BAZEL_VOLUME:-eclipse-s-core-bazel-cache}

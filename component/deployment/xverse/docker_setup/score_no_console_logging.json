@@ -1,0 +1,10 @@
+{
+  "appId": "SCORE",
+  "appDesc": "Score middleware",
+  "logfilePath": "/tmp",
+  "logLevel": "kInfo",
+  "logLevelThresholdConsole": "kNone",
+  "logMode": "kFile",
+  "dynamicDatarouterIdentifiers": false,
+  "fileFormat": "kDlt"
+}

@@ -1,0 +1,24 @@
+Cruise control on QNX 8.0, checked by replay
+
+Copyright 2026 the Officina SDV authors.
+
+This repository, with its scripts, tools, pages, recordings and results, is licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+It contains work of others, each under its own terms:
+
+- component/   The cruise-control component, built on Eclipse S-CORE (Safe Open Vehicle Core),
+               from the X-Verse project. Apache-2.0. See component/NOTICE and component/LICENSE.
+               An export of the commit named in component/SOURCE_REVISION, with that file added and
+               one block of its README taken out (how to clone it from a server that is not public).
+- bridge/      The Zenoh to SOME/IP bridge of the X-Verse project. Apache-2.0 (bridge/LICENSE).
+               An export of the commit named in bridge/SOURCE_REVISION, without its two folders of
+               prebuilt libraries, with a licence line added to its own source files, and with
+               bridge/Dockerfile, bridge/THIRD_PARTY_NOTICES.md and three licence texts added.
+               Third-party code inside it: bridge/THIRD_PARTY_NOTICES.md.
+- qnx/qemu/init_x86_64.build and qnx/qemu/score_rules_imagefs-license-env.patch
+               Derived from files of Eclipse S-CORE. Apache-2.0.
+- recordings/  Recorded in the X-Verse simulation with the CARLA simulator.
+
+QNX is a trademark of BlackBerry Limited. Nothing of the QNX Software Development Platform, no QNX
+licence file and no program built for QNX is in this repository.

@@ -1,0 +1,24 @@
+{
+  "unicast": "192.168.1.102",
+  "logging": { 
+    "level": "debug",
+    "console": "true" 
+  },
+  "applications": [
+    { "name": "someipd", "id": "0x0100" }
+  ],
+  "services": [
+    {
+      "service": "4661",
+      "instance": "1",
+      "reliable": { "port": "30512" },
+      "unreliable": { "port": "30513" }
+    }
+  ],
+  "service-discovery": {
+    "enable": "true",
+    "multicast": "224.0.0.1",
+    "port": "30490",
+    "protocol": "udp"
+  }
+}

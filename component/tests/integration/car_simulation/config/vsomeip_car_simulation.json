@@ -1,0 +1,61 @@
+{
+    "unicast": "192.168.87.3",
+    "logging": {
+        "level": "debug",
+        "console": "true"
+    },
+    "applications": [
+        {
+            "name": "car_simulation",
+            "id": "0x0350",
+            "max_dispatchers": 2,
+            "max_threads": 2
+        }
+    ],
+    "services": [
+        {
+            "service": "0x1234",
+            "instance": "0x0001",
+            "unreliable": "31001",
+            "events": [
+                { "event": "0x7724", "is_field": "false" },
+                { "event": "0x7725", "is_field": "false" },
+                { "event": "0x7726", "is_field": "false" },
+                { "event": "0x7727", "is_field": "false" }
+            ],
+            "eventgroups": [
+                {
+                    "eventgroup": "0x7724",
+                    "events": ["0x7724"]
+                },
+                {
+                    "eventgroup": "0x7725",
+                    "events": ["0x7725"]
+                },
+                {
+                    "eventgroup": "0x7726",
+                    "events": ["0x7726"]
+                },
+                {
+                    "eventgroup": "0x7727",
+                    "events": ["0x7727"]
+                }
+            ]
+        }
+    ],
+    "routing": "car_simulation",
+    "service-discovery": {
+        "enable": "true",
+        "multicast": "224.244.224.245",
+        "port": "30490",
+        "protocol": "udp",
+        "initial_delay_min": "10",
+        "initial_delay_max": "100",
+        "repetitions_base_delay": "200",
+        "repetitions_max": "3",
+        "ttl": "3",
+        "cyclic_offer_delay": "2000",
+        "request_response_delay": "1500"
+    },
+    "network": "car_simulation"
+}

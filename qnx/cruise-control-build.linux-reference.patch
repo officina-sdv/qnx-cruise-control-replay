@@ -1,0 +1,196 @@
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 7aa8dd2..5e14bcb 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -136,7 +136,7 @@ single_version_override(
+ )
+ 
+ # Provide the tools from the devcontainer to Bazel
+-bazel_dep(name = "score_devcontainer", version = "1.11.1", dev_dependency = True)
++bazel_dep(name = "score_devcontainer", version = "1.11.2", dev_dependency = True)
+ 
+ ###############################################################################
+ #
+@@ -241,7 +241,7 @@ imagefs = use_extension("@score_rules_imagefs//extensions:imagefs.bzl", "imagefs
+ imagefs.toolchain(
+     name = "score_qnx_x86_64_ifs_toolchain",
+     sdp_to_import = "@score_qcc_x86_64_toolchain_pkg",
+-    sdp_version = "8.0.4",
++    sdp_version = "8.0.0",
+     target_cpu = "x86_64",
+     target_os = "qnx",
+     type = "ifs",
+@@ -249,7 +249,7 @@ imagefs.toolchain(
+ imagefs.toolchain(
+     name = "score_qnx_aarch64_ifs_toolchain",
+     sdp_to_import = "@score_qcc_aarch64_toolchain_pkg",
+-    sdp_version = "8.0.4",
++    sdp_version = "8.0.0",
+     target_cpu = "aarch64",
+     target_os = "qnx",
+     type = "ifs",
+@@ -280,3 +280,10 @@ use_repo(
+     "score_qcc_x86_64_toolchain",
+     "score_qcc_x86_64_toolchain_pkg",
+ )
++
++# QNX 8 poll workaround. The gateway carries it, but Bazel applies it only from the root module.
++single_version_override(
++    module_name = "score_baselibs",
++    patch_strip = 1,
++    patches = ["//third_party/score_baselibs:restore_qnx8_poll_workaround.patch"],
++)
+diff --git b/third_party/score_baselibs/BUILD b/third_party/score_baselibs/BUILD
+new file mode 100644
+index 0000000..0197d75
+--- /dev/null
++++ b/third_party/score_baselibs/BUILD
+@@ -0,0 +1,13 @@
++# *******************************************************************************
++# Copyright (c) 2026 Contributors to the Eclipse Foundation
++#
++# See the NOTICE file(s) distributed with this work for additional
++# information regarding copyright ownership.
++#
++# This program and the accompanying materials are made available under the
++# terms of the Apache License Version 2.0 which is available at
++# https://www.apache.org/licenses/LICENSE-2.0
++#
++# SPDX-License-Identifier: Apache-2.0
++# *******************************************************************************
++exports_files(["restore_qnx8_poll_workaround.patch"])
+diff --git b/third_party/score_baselibs/restore_qnx8_poll_workaround.patch b/third_party/score_baselibs/restore_qnx8_poll_workaround.patch
+new file mode 100644
+index 0000000..60b0991
+--- /dev/null
++++ b/third_party/score_baselibs/restore_qnx8_poll_workaround.patch
+@@ -0,0 +1,110 @@
++diff --git a/score/os/utils/abortable_blocking_reader.cpp b/score/os/utils/abortable_blocking_reader.cpp
++--- a/score/os/utils/abortable_blocking_reader.cpp
+++++ b/score/os/utils/abortable_blocking_reader.cpp
++@@ -208,22 +208,23 @@
++         return score::cpp::make_unexpected(Error::createFromErrno(EINVAL));
++     }
++
++-    const auto data_available = WaitForData(file_descriptor);
++-
++-    if (!data_available.has_value())
+++    // Wait until data is available (or timeout/abort). This function loops internally on QNX8.
+++    const auto wait_status = WaitForData(file_descriptor);
+++    if (!wait_status.has_value())
++     {
++-        return score::cpp::make_unexpected(data_available.error());
+++        return score::cpp::make_unexpected(wait_status.error());
++     }
++
++     // Suppressed here as it is safely used:
++     // Provided error check and safeguard to ensure file descriptor is valid before reading.
++     // NOLINTNEXTLINE(score-banned-function) see comment above
++-    const auto expected_length = unistd_->read(file_descriptor, buffer.data(), buffer.size());
++-    if ((!expected_length.has_value()) || (expected_length.value() < 0))
+++    const auto read_result = unistd_->read(file_descriptor, buffer.data(), buffer.size());
+++    if ((!read_result.has_value()) || (read_result.value() < 0))
++     {
++-        return score::cpp::make_unexpected(expected_length.error());
+++        return score::cpp::make_unexpected(read_result.error());
++     }
++-    return buffer.first(static_cast<std::size_t>(expected_length.value()));
+++
+++    return buffer.first(static_cast<std::size_t>(read_result.value()));
++ }
++
++ void AbortableBlockingReader::SignalStop() noexcept
++@@ -249,37 +250,57 @@
++     const NonBlockingFileDescriptor& file_descriptor) noexcept
++ {
++     std::array<struct pollfd, 2> fds{};
++-    constexpr std::int8_t kNoTimeout{-1};
+++
+++#ifdef __QNXNTO__
+++    // QNX8 workaround until Ticket-221150 is resolved : add finite timeout so we don't sleep forever if the
+++    // resource manager fails to wake pollers; keep true blocking elsewhere.
+++    constexpr std::int8_t kPollTimeoutMs = 50;  // tuneable: 10–100 ms
+++#else
+++    constexpr std::int8_t kPollTimeoutMs = -1;  // infinite blocking on other OSes
+++#endif
++
++     fds[0].fd = stop_read_file_descriptor_;
++     // Suppress "AUTOSAR C++14 M5-0-21" rule findings. This rule declares: "Bitwise operators shall only be
++     // applied to operands of unsigned underlying type."
++     // Rationale: Macro POLLIN does not affect the sign of the result.
++     // coverity[autosar_cpp14_m5_0_21_violation]
++-    fds[0].events = POLLIN;
+++    fds[0].events = POLLIN;  // self-pipe for abort
++
++     fds[1].fd = file_descriptor.GetUnderlying();
+++    // QNX8 often reports only POLLRDNORM for readable inotify fds.
++     // Rationale: see comment above
++     // coverity[autosar_cpp14_m5_0_21_violation]
++-    fds[1].events = POLLIN;
+++    fds[1].events = (POLLIN | POLLRDNORM);
++
++-    // coverity[autosar_cpp14_m5_0_6_violation]
++-    const auto poll_result = syspoll_->poll(fds.data(), fds.size(), kNoTimeout);
+++    while (true)
+++    {
+++        // coverity[autosar_cpp14_m5_0_6_violation]
+++        const auto poll_result = syspoll_->poll(fds.data(), fds.size(), kPollTimeoutMs);
++
++-    if (!poll_result.has_value())
++-    {
++-        return score::cpp::make_unexpected(poll_result.error());
++-    }
+++        if (!poll_result.has_value())
+++        {
+++            return score::cpp::make_unexpected(poll_result.error());
+++        }
++
++-    // Check return event flag for stop_read_file_descriptor_
++-    // Rationale: see comment above
++-    // coverity[autosar_cpp14_m5_0_21_violation]
++-    if ((static_cast<std::uint32_t>(fds[0].revents) & static_cast<std::uint32_t>(POLLIN)) != 0U)
++-    {
++-        return score::cpp::make_unexpected(Error::createFromErrno(EINTR));
++-    }
+++        // Check return event flag for stop_read_file_descriptor_
+++        // Rationale: see comment above
+++        // coverity[autosar_cpp14_m5_0_21_violation]
+++        if ((static_cast<std::uint32_t>(fds[0].revents) & static_cast<std::uint32_t>(POLLIN)) != 0U)
+++        {
+++            return score::cpp::make_unexpected(Error::createFromErrno(EINTR));
+++        }
+++
+++        // If the watched fd is readable, we're ready; otherwise it was a timeout/spurious wake.
+++        // Rationale: see comment above
+++        // coverity[autosar_cpp14_m5_0_21_violation]
+++        if ((static_cast<std::uint32_t>(fds[1].revents) &
+++             (static_cast<std::uint32_t>(POLLIN) | static_cast<std::uint32_t>(POLLRDNORM))) != 0U)
+++        {
+++            return {};
+++        }
++
++-    return {};
+++        // No event yet — timeout or spurious wake. Loop again (QNX8 workaround).
+++    }
++ }
++
++ score::cpp::expected<std::pair<NonBlockingFileDescriptor, NonBlockingFileDescriptor>, Error>
+\ No newline at end of file
+diff --git b/user.bazelrc b/user.bazelrc
+new file mode 100644
+index 0000000..993cf20
+--- /dev/null
++++ b/user.bazelrc
+@@ -0,0 +1,12 @@
++# Local QNX configuration for the Raspberry Pi 5, after eclipse-score/reference_integration.
++build:score-qnx-aarch64 --config=_score_common
++build:score-qnx-aarch64 --action_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
++build:score-qnx-aarch64 --incompatible_enable_cc_toolchain_resolution
++build:score-qnx-aarch64 --incompatible_strict_action_env
++build:score-qnx-aarch64 --sandbox_writable_path=/var/tmp
++build:score-qnx-aarch64 --platforms=@score_bazel_platforms//:aarch64-qnx-sdp_8.0.0-posix
++build:score-qnx-aarch64 --extra_toolchains=@score_qcc_aarch64_toolchain//:aarch64-qnx-sdp_8.0.0
++build:score-qnx-aarch64 --extra_toolchains=@score_qnx_aarch64_ifs_toolchain//:ifs-aarch64-qnx-sdp_8.0.0
++build:score-qnx-aarch64 --extra_toolchains=@score_toolchains_rust//toolchains/ferrocene:ferrocene_aarch64_unknown_nto_qnx800
++# pkg-config's bundled glib needs GNU C.
++build:_score_common --host_conlyopt=-std=gnu11

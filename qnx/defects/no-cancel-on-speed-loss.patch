@@ -1,0 +1,17 @@
+--- a/score/cruise_control/src/cruise_control.cpp
++++ b/score/cruise_control/src/cruise_control.cpp
+@@ -353,9 +353,11 @@
+ // req-Id: comp_req__cruise_control__vcu_disengage_req
+ void CruiseControl::SuperviseSpeedSignal(const CruiseControlInputHandler::InputState& snapshot,
+                                          std::uint64_t now_ns) {
+-    const bool was_latched = signal_loss_guard_.IsCancelLatched();
+-    const bool latched = signal_loss_guard_.Update(cc_enabled_.load(), snapshot.cc_engage_requested,
+-                                                   snapshot.speed_accepted_ns, now_ns);
++    const bool was_latched = false;
++    // DELIBERATE DEFECT for the comparison check: the loss of the speed signal is ignored.
++    (void)signal_loss_guard_.Update(cc_enabled_.load(), snapshot.cc_engage_requested,
++                                    snapshot.speed_accepted_ns, now_ns);
++    const bool latched = false;
+     cc_cancel_latched_.store(latched);
+ 
+     if (latched && !was_latched) {

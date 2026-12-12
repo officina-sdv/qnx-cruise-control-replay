@@ -1,0 +1,65 @@
+{
+  "serviceTypes": [
+    {
+      "serviceTypeName": "/cruisecontrol/CruiseControlInput",
+      "version": { "major": 1, "minor": 0 },
+      "bindings": [{
+        "binding": "SHM",
+        "serviceId": 8000,
+        "events": [
+          { "eventName": "sim_clock_sts", "eventId": 0 },
+          { "eventName": "ego_velocity_sts", "eventId": 1 },
+          { "eventName": "ego_delta_speed_sts", "eventId": 2 },
+          { "eventName": "vcu_cc_engage_sts", "eventId": 3 }
+        ]
+      }]
+    },
+    {
+      "serviceTypeName": "/cruisecontrol/CruiseControlOutput",
+      "version": { "major": 1, "minor": 0 },
+      "bindings": [{
+        "binding": "SHM",
+        "serviceId": 8001,
+        "events": [
+          { "eventName": "adas_cc_target_speed_sts", "eventId": 0 },
+          { "eventName": "adas_throttle_req", "eventId": 1 },
+          { "eventName": "adas_cc_cancel_req", "eventId": 2 }
+        ]
+      }]
+    }
+  ],
+  "serviceInstances": [
+    {
+      "instanceSpecifier": "cc/input",
+      "serviceTypeName": "/cruisecontrol/CruiseControlInput",
+      "version": { "major": 1, "minor": 0 },
+      "instances": [{
+        "instanceId": 0,
+        "asil-level": "QM",
+        "binding": "SHM",
+        "events": [
+          { "eventName": "sim_clock_sts", "numberOfSampleSlots": 20, "maxSubscribers": 3 },
+          { "eventName": "ego_velocity_sts", "numberOfSampleSlots": 20, "maxSubscribers": 3 },
+          { "eventName": "ego_delta_speed_sts", "numberOfSampleSlots": 20, "maxSubscribers": 3 },
+          { "eventName": "vcu_cc_engage_sts", "numberOfSampleSlots": 20, "maxSubscribers": 3 }
+        ]
+      }]
+    },
+    {
+      "instanceSpecifier": "cc/output",
+      "serviceTypeName": "/cruisecontrol/CruiseControlOutput",
+      "version": { "major": 1, "minor": 0 },
+      "instances": [{
+        "instanceId": 0,
+        "asil-level": "QM",
+        "binding": "SHM",
+        "events": [
+          { "eventName": "adas_cc_target_speed_sts", "numberOfSampleSlots": 20, "maxSubscribers": 3 },
+          { "eventName": "adas_throttle_req", "numberOfSampleSlots": 20, "maxSubscribers": 3 },
+          { "eventName": "adas_cc_cancel_req", "numberOfSampleSlots": 20, "maxSubscribers": 3 }
+        ]
+      }]
+    }
+  ],
+  "global": { "asil-level": "QM", "shm-size-calc-mode": "SIMULATION" }
+}
