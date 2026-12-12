@@ -23,6 +23,14 @@ One vehicle function, a cruise control built on the open Eclipse S-CORE stack, w
 
 Everything needed to check the evidence and to repeat the QNX side is in this repository: the source, the recordings, the outputs, the limits, the verdicts and the steps. The simulator that made the recordings is not. The recorded evidence can be checked in one minute; the QNX run is meant to be repeated in under an hour on a laptop with the free QNX licence. So far it was repeated on a second laptop of ours, not yet by a person outside the project.
 
+## What the answer looks like
+
+Every run ends in one page that says the verdict first, in words. Two real ones, from runs of 2026-12-12 on GitHub ([all files](../results/workflow-20261212/README.md)):
+
+| The good build | The deliberately broken build |
+|---|---|
+| ![The report of a run that passed: "Run: PASS", every expected target ran and both results are pass; the drive was recorded; QNX 8.0 in QEMU with the revision and checksums of what ran; two replays, both pass.](images/report-pass.png) | ![The report of a run that failed: "Run: FAIL", the result of the speed-loss drive is fail; the table says why: 3 cancel requests in the reference and none from the candidate.](images/report-fail.png) |
+
 ## Why it matters to an OEM or a Tier-1
 
 - **Evidence instead of opinion.** A verdict comes with the files it rests on and their checksums. A customer, an auditor or a second team can run the comparison again and get the same answer.

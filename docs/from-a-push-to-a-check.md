@@ -31,8 +31,11 @@ Nothing else starts it: no pull request does. Why, and the other rules for the l
 | [49018586565](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565) | hand | Green: pass and pass; report PASS |
 | [49019781116](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49019781116) | hand, `defect` on | **Red, as it must be**: engagement pass, speed loss fail (the broken component never asks to leave cruise control); report FAIL |
 | [49021084094](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49021084094) | a push | Green: pass and pass; four green checks on the commit |
+| [49026706456](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49026706456) | a push (commit `6859075`, the workflow as it is now: actions named by commit) | Green: pass and pass |
 
-All three used the committed recordings. GitHub keeps the logs and artifacts of a run for a limited time; the pages of the runs stay.
+| [49029101267](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49029101267) | hand, with `drive: live` | Green: **two drives made in the simulation during the run**, replayed into QNX on the lab machine: pass and pass; the report says "Drive: live" |
+
+The first four used the committed recordings. The reports of four of them are kept as files in [`results/workflow-20261212`](../results/workflow-20261212/README.md). GitHub keeps the logs and artifacts of a run for a limited time; the pages of the runs stay.
 
 ## What was done with a live drive, and how
 
@@ -41,7 +44,7 @@ The same four steps were run on one laptop with two drives made in the simulatio
 ## What it does not do yet
 
 - **No board.** Stage 3 runs QNX in QEMU. A stage for a Raspberry Pi 5 is not in the workflow.
-- **No triggered run with a live drive** is listed here yet.
+- **A push never starts the simulation.** A push uses the committed recordings; a live drive is asked for by hand ("Run workflow", `drive: live`) and needs the simulation machine to be on. It was done twice, once on `main`.
 - **One lab machine.** When it is off, stage 3 waits and the run does not finish.
 
 ## Run the stages yourself

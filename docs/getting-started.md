@@ -80,7 +80,35 @@ export QNX_FILES=~/qnx-files
 make check
 ```
 
-It goes through six groups and prints `OK` or `MISSING` for each thing, with the command that fixes it. At this point you should see `MISSING` only in groups 3, 4 and 5; the next steps make those. While something is missing, the last lines are `N thing(s) missing. Do the first one, then run 'make check' again.` and `make: *** [Makefile:26: check] Error 1`: that second line is `make` saying that the check found something, not a fault of its own.
+It goes through six groups and prints `OK` or `MISSING` for each thing, with the command that fixes it. <details><summary>What it looks like (one thing missing)</summary>
+
+```
+1. Tools on this machine
+  OK       git
+  OK       python3
+  ...
+  OK       KVM (/dev/kvm is writable)
+  OK       Bazelisk
+  OK       Docker, usable without sudo
+
+2. QNX (your own download and licence; neither is in this repository)
+  MISSING  QNX SDP archive installation_qnx_804_260520.tar.xz in ~/Downloads
+           -> download it (docs/getting-started.md, step 2) and run: make check QNX_FILES=<its folder>
+  OK       QNX licence file ~/.qnx/license/licenses
+
+3. Prepared by 'make setup' (no root)
+  OK       Docker network xverse-someip
+  ...
+6. Free right now
+  OK       port 7447
+
+1 thing(s) missing. Do the first one, then run 'make check' again.
+make: *** [Makefile:26: check] Error 1
+```
+
+</details>
+
+At this point you should see `MISSING` only in groups 3, 4 and 5; the next steps make those. While something is missing, the last lines are `N thing(s) missing. Do the first one, then run 'make check' again.` and `make: *** [Makefile:26: check] Error 1`: that second line is `make` saying that the check found something, not a fault of its own.
 
 ### Step 4: prepare (5 minutes, no root)
 

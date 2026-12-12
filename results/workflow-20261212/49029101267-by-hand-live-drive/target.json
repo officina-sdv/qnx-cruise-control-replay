@@ -1,0 +1,4 @@
+{
+ "target": "qemu",
+ "system": "QNX qnx-score 8.0.0 2026/02/27-11:02:56EST x86pc x86_64"
+}

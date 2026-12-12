@@ -48,6 +48,7 @@ All on QNX 8.0 in QEMU x86_64. The results kept in this repository were made on 
 | **The workflow on GitHub** (four stages, QNX on a lab machine, committed recordings; [the reports](results/workflow-20261212/README.md)): started by hand, [run 49018586565](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565) | **green**: pass and pass |
 | The same with the deliberately broken component, [run 49019781116](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49019781116) | **red, as it must be**: pass and fail |
 | The same started by a push, [run 49021084094](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49021084094) | **green**, with the checks on the commit |
+| **Started on GitHub with a live drive**, [run 49029101267](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49029101267): two drives made in the simulation during the run on one laptop, replayed into QNX on another | **green**: pass and pass; the report says "Drive: live" |
 | **Two drives made live in the simulation on 2026-12-12**, replayed the same hour ([files](results/live-20261212/README.md)) | **pass** and **pass**; with the broken component the fault drive fails |
 
 ## From a push to a check
@@ -74,6 +75,7 @@ What each stage does, the runs you can open, and what it does not do yet: [docs/
 - **Not the same build patch on both sides.** Both builds come from the same source commit. Each has a patch that changes build files only, and the Linux references were built with an earlier version of it, so every result of 2026-12-11 says `same_source: false`; the results of the live drives of 2026-12-12 say `true`, because their Linux references were built with the same patch ([why](results/qnx-qemu/README.md#same-source-commit-two-build-patches)).
 - **Not a way to remake the recordings.** The recordings and the Linux reference captures are given. The simulator, the recorder and the Linux replay are not in this repository.
 - **Not the same bridge image as you will build.** The captures here went through the bridge with its original prebuilt libraries, which are not published; `bridge/Dockerfile` builds it from public ones ([limits](results/qnx-qemu/README.md#limits)).
+- **Not a source you can trace upstream.** The component and the bridge come from the X-Verse simulation project, whose repository is not public: the commits named here cannot be opened by a reader. The files in `component/` and `bridge/` are those commits' files.
 - **Not a safety argument** for the component or for QNX.
 
 ## Evidence of QNX use
