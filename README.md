@@ -45,6 +45,7 @@ All on QNX 8.0 in QEMU x86_64, on one laptop. Files and checksums: [results/qnx-
 | The same fault, with a component deliberately broken by a patch | **fail**: it never asks to leave cruise control |
 | A capture or a recording with one sample removed | **invalid**, never a pass |
 | A drive with speed keys | pass with loose limits; shown only, not judged |
+| **The workflow on GitHub, four stages, QNX on a lab machine** (2026-12-12, committed recordings): [the good build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565), [the deliberately broken build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49019781116) | **green** (pass, pass) and **red** (pass, fail), as they must |
 | **Two drives made live in the simulation on 2026-12-12**, replayed the same hour ([files](results/live-20261212/README.md)) | **pass** and **pass**; with the broken component the fault drive fails |
 
 ## Who are you?
