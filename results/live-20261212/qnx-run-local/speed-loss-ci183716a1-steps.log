@@ -1,0 +1,16 @@
+18:45:58Z replay speed-loss-ci183716a1 of out/drive-183038/speed-loss/input-recording.jsonl as candidate on QNX in QEMU, run speed-loss-ci183716a1, wait 15 s
+18:45:58Z recording sha256 3391bcfe5a77bb6199236bcab942b48ae68239d5dc67489f0098a2df1db3fbc3
+valid    out/drive-183038/speed-loss/input-recording.jsonl
+18:45:59Z component source 5ef65debedc8a2c4f32a057573ee50d97712d275, build patch dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce, adapter and scripts at f0fa055383f4e1b049ada3a101ee3a2ddb3343da
+18:45:59Z 1 Zenoh router
+18:46:00Z 2 Zenoh to SOME/IP bridge at 172.31.42.2
+18:46:00Z 3 QNX guest with gatewayd, someipd and the cruise control (the image is built first; minutes after a new build)
+18:46:34Z guest: QNX qnx-score 8.0.0 2026/02/27-11:02:56EST x86pc x86_64
+18:46:34Z on the target: cruise_control_main sha256 fb05706a1a508bc9282cf2b8804d056cc777ea8b963b16d02959cc865c43331d, gatewayd sha256 01919ba3894a60104e82b726531795da24d6c91cd1b8d15c4bf17ee06d8b02e3, someipd sha256 622cf941395c813874d4f61c6d9f786112933430ef1da66cd612b744b912315e
+18:46:35Z 4 adapter, launched when the component process was about 5.01 s old
+18:47:09Z adapter: exit status 0 (0 complete and valid)
+    capture written: /tmp/demo/qnx-cruise-control-replay/out/replays/speed-loss-ci183716a1-output-capture.jsonl (complete)
+18:47:09Z outputs captured: target_speed 81, acceleration_request 81, cancel 2
+18:47:09Z 5 waiting for the guest's own check that the three programs still run
+18:48:54Z guest: exit status 0 (0: the three programs ran to the end); log /tmp/demo/qnx-cruise-control-replay/out/qnx-build/qemu-x86_64-20261212T184600Z.log
+18:48:54Z stopping

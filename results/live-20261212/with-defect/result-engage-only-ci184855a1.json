@@ -1,0 +1,192 @@
+{
+  "format": "comparison-result",
+  "version": 1,
+  "result_id": "comparison-20261212T185735Z-cba9a719",
+  "created_utc": "2026-12-12T18:57:35Z",
+  "comparator": {
+    "name": "compare.py",
+    "version": "1"
+  },
+  "synthetic": false,
+  "input_recording": {
+    "run_id": "live-engage-only-20261212T183038Z-1",
+    "sha256": "a97743d45b4b5a674064332b82ce9886670a37067abd6a26f86622d0832a0a7a",
+    "end_ns": 18522414165,
+    "samples": 2316,
+    "synthetic": false,
+    "verified": true,
+    "revisions": {
+      "x-verse": "47ac5539eac7ccb3f089b4bca58a5e891ce57372",
+      "x-verse vecu/s-core": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+      "x-verse bridges/someip": "70cdbf8f1fa34e4369684ffd974b0247d5be7cb7",
+      "x-verse bridges/carla": "553c66b5d6e52c1777e19050d048cefbb103134e",
+      "x-verse vecu/vcu_zenoh": "c15aea204c7054f683420f240d6fb44dc74e9226"
+    }
+  },
+  "reference": {
+    "sha256": "1b77c2830ae2ab3aaf56f373e120e229804030a9e8ce22ac9bbaf09d1ea05e4b",
+    "valid": true,
+    "run_id": "linux-live-engage-only-20261212T183038Z-1",
+    "role": "reference",
+    "source": "replay",
+    "synthetic": false,
+    "started_before_zero_ns": 15000095843,
+    "build": {
+      "component": "cruise_control_main",
+      "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+      "patches": [
+        "dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce"
+      ],
+      "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+      "binaries": [
+        {
+          "name": "cruise_control_main",
+          "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+        },
+        {
+          "name": "gatewayd.exe",
+          "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+        },
+        {
+          "name": "someipd.exe",
+          "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+        }
+      ]
+    },
+    "configuration": {
+      "CRUISE_DEBOUNCE_FAILED_MS": "100",
+      "CRUISE_DEBOUNCE_PASSED_MS": "150",
+      "CRUISE_SIGNAL_BUDGET_MS": "1000",
+      "CRUISE_STARTUP_GRACE_MS": "2000"
+    },
+    "target": {
+      "os": "linux",
+      "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+      "arch": "x86_64",
+      "kind": "host",
+      "machine": "container of docker_setup-adas_score:latest c7c0e71d901d on a laptop, 13th Gen Intel(R) Core(TM) i9-13950HX"
+    },
+    "end_ns": 19522595790,
+    "replay": {
+      "samples_published": 2316,
+      "max_lateness_ns": 1168292
+    }
+  },
+  "candidate": {
+    "sha256": "84944dc52e51c3bd39f846bb2ea884b7b013a5d56434c948e55efa4913ababba",
+    "valid": true,
+    "run_id": "engage-only-ci184855a1",
+    "role": "candidate",
+    "source": "replay",
+    "synthetic": false,
+    "started_before_zero_ns": 15000068640,
+    "build": {
+      "component": "cruise_control_main",
+      "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+      "patches": [
+        "dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce",
+        "0f8bda94976c4fbc0f17554504fa099177dcde09c08be58c52bb6994dd0c5ba2"
+      ],
+      "toolchain": "Bazel 8.7.0 with --config=score-qnx-x86_64 and QNX SDP 8.0",
+      "binaries": [
+        {
+          "name": "cruise_control_main",
+          "sha256": "b80307eabfa7fb5737462c26d445689351d8b098ba44a4dc7ea50dd16f295bf4"
+        },
+        {
+          "name": "gatewayd",
+          "sha256": "2db80c5abf36172775574b931e50ed60c432d9f9a1d2034d0f31c7f25e5504ee"
+        },
+        {
+          "name": "someipd",
+          "sha256": "9fc63fd220babf0ae664252362a14c8444b5b07219e239c76cbab7783f985532"
+        }
+      ]
+    },
+    "configuration": {
+      "CRUISE_DEBOUNCE_FAILED_MS": "100",
+      "CRUISE_DEBOUNCE_PASSED_MS": "150",
+      "CRUISE_SIGNAL_BUDGET_MS": "1000",
+      "CRUISE_STARTUP_GRACE_MS": "2000"
+    },
+    "target": {
+      "os": "qnx",
+      "os_version": "QNX qnx-score 8.0.0 2026/02/27-11:02:56EST x86pc x86_64",
+      "arch": "x86_64",
+      "kind": "emulator",
+      "machine": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31) with KVM, 2 processors, 1 GB, on a laptop, 13th Gen Intel(R) Core(TM) i9-13950HX"
+    },
+    "end_ns": 19522619486,
+    "replay": {
+      "samples_published": 2316,
+      "max_lateness_ns": 1117090
+    }
+  },
+  "same_source": false,
+  "same_configuration": true,
+  "criteria": {
+    "signals": {
+      "target_speed": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 0.5,
+        "require_samples": true
+      },
+      "acceleration_request": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 0.25,
+        "require_samples": true
+      },
+      "cancel": {
+        "max_time_shift_ns": 100000000,
+        "require_samples": false
+      }
+    },
+    "max_replay_lateness_ns": 2000000
+  },
+  "window_end_ns": 18522414165,
+  "checks": [
+    {
+      "signal": "target_speed",
+      "reference_judged": 181,
+      "candidate_judged": 177,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 181,
+      "candidate_compared": 177,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    },
+    {
+      "signal": "acceleration_request",
+      "reference_judged": 181,
+      "candidate_judged": 177,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 181,
+      "candidate_compared": 177,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 1,
+      "first_unmatched_ns": 6646848448,
+      "met": false
+    },
+    {
+      "signal": "cancel",
+      "reference_judged": 0,
+      "candidate_judged": 0,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 0,
+      "candidate_compared": 0,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    }
+  ],
+  "verdict": "fail",
+  "reasons": [
+    "acceleration_request: 0 reference and 1 candidate sample(s) are unmatched; the first at 6646848448 ns"
+  ]
+}
