@@ -7,7 +7,8 @@ ok()   { printf '  %sOK%s       %s\n' "$G" "$N" "$1"; }
 miss() { printf '  %sMISSING%s  %s\n           -> %s\n' "$R" "$N" "$1" "$2"; missing=$((missing + 1)); }
 note() { printf '  %sNOTE%s     %s\n           -> %s\n' "$Y" "$N" "$1" "$2"; }
 head1() { printf '\n%s%s%s\n' "$B" "$1" "$N"; }
-C=results/qnx-qemu
+C=results/qnx-qemu      # the recorded runs and the limits they were judged with on 2026-12-11
+CRIT=criteria           # the limits in force for a new replay
 # The two drives that are replayed and judged: the committed recordings, or the folder of a run's drive
 # stage (DRIVE_DIR), which has the same files under engage-only/ and speed-loss/.
 ENGAGE="${DRIVE_DIR:+$DRIVE_DIR/engage-only}"; ENGAGE="${ENGAGE:-recordings/engage-only-20261210-1}"
@@ -15,7 +16,7 @@ LOSS="${DRIVE_DIR:+$DRIVE_DIR/speed-loss}"; LOSS="${LOSS:-recordings/speed-loss-
 # compare <reference folder> <candidate capture> <criteria file> <result file>: prints the comparator's lines, returns its status
 compare() {
   python3 comparator/compare.py --reference "$1/linux-reference.output-capture.jsonl" --candidate "$2" \
-    --criteria "$C/$3" --recording "$1/input-recording.jsonl" --result "$4"
+    --criteria "$CRIT/$3" --recording "$1/input-recording.jsonl" --result "$4"
 }
 # What to do after a verdict "invalid" of an own replay.
 busy_hint() { echo "  ${Y}invalid${N} is not a pass and not a fail: data was missing or late. The usual cause is a busy machine"

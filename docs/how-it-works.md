@@ -44,7 +44,7 @@ For each of the three signals and each sample of the reference, it looks in the 
 - Something has none → `fail`, with the first such sample named.
 - A file breaks a rule of its format, the capture does not rest on the given recording, the replay was later than allowed, or a required signal has no sample at all in the reference → `invalid`.
 
-The limits are an input file, not built in: [`results/qnx-qemu/criteria-tight.json`](../results/qnx-qemu/criteria-tight.json).
+The limits are an input file, not built in: [`criteria/judged.json`](../criteria/judged.json); [`criteria/`](../criteria/README.md) says where the numbers come from.
 
 ## Where the limits come from
 
@@ -61,7 +61,7 @@ Two replays of one recording into the **same** Linux build do not give the same 
 
 | You want to | Look at |
 |---|---|
-| Use other limits | Copy a criteria file in `results/qnx-qemu/`, change the numbers, pass it with `--criteria` |
+| Use other limits | Copy a file of `criteria/`, change the numbers, pass it with `--criteria` |
 | Break the component in another way | Write a patch like [`qnx/defects/no-cancel-on-speed-loss.patch`](../qnx/defects/no-cancel-on-speed-loss.patch), apply it to `out/qnx-build/work`, replay with `EXTRA_PATCH=<your patch>` |
 | See what is on the bus during a replay | `qnx/qemu/route_check.sh` |
 | Use this for another component | The formats and the comparator do not know the cruise control; the adapter's table of signals and bus addresses does (`adapter/replay_capture.py`, near the top). A recorder for your signals is the part you would write |

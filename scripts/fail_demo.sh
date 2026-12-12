@@ -14,7 +14,7 @@ patch -s -d "$work" -p1 < "$defect" || exit 2
 head1 "Replay the fault into the broken component on QNX (it is built first)"
 EXTRA_PATCH="$defect" qnx/qemu/replay_qnx.sh "$name" "$LOSS/input-recording.jsonl" "$name" || { echo "the replay did not end well; see out/replays/$name-steps.log"; exit 2; }
 head1 "Compare with the Linux reference"
-compare "$LOSS" "out/replays/$name-output-capture.jsonl" criteria-tight-cancel-required.json "out/result-$name.json"; status=$?
+compare "$LOSS" "out/replays/$name-output-capture.jsonl" judged-cancel-required.json "out/result-$name.json"; status=$?
 echo
 if [ "$status" = 1 ]; then echo "${G}Verdict fail, as it must be:${N} the broken component never asks to leave cruise control."; exit 0
 elif [ "$status" = 2 ]; then echo "${Y}No verdict this time.${N}"; busy_hint; exit 1

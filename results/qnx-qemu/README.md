@@ -12,6 +12,8 @@ Made on 2026-12-11 on one laptop. Target: QNX 8.0 guest in QEMU x86_64 with KVM.
 
 Why the nominal recording is not judged: after a speed key the Linux build differs from itself by up to 20 km/h between two replays ([recordings page](../../recordings/README.md#what-the-linux-replays-showed)).
 
+**These are the limits of 2026-12-11, kept with the results they judged.** New replays are judged with [`../../criteria/`](../../criteria/README.md), where the limit of the acceleration request is 0.35: more replays showed that a correct run can need more than 0.25.
+
 ## Results
 
 Each result file was written by `comparator/compare.py` with `--recording` and is a valid result file. It lists the checksums of the recording, the reference and the candidate it compared.

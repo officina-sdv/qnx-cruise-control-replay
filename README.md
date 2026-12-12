@@ -58,7 +58,7 @@ All on QNX 8.0 in QEMU x86_64, on one laptop. Files and checksums: [results/qnx-
 
 - **Not a closed loop.** The simulator does not run during a replay and the QNX component drives nothing. The recording does not react to what the component asks for.
 - **Not a board.** The target is QEMU. The component did not run on hardware.
-- **Not a timing proof.** The limits (100 ms, 0.5 km/h, 0.25) are as wide as the Linux build differs from itself between two replays, measured on a few runs on one machine. One judged run passed with 0.244 against a limit of 0.25.
+- **Not a timing proof.** The limits (100 ms, 0.5 km/h, 0.35 for the acceleration request) are as wide as the component differs from itself between two replays, measured on a few runs on one machine. The first results were judged with 0.25; one correct replay in ten then needed more, so the limit was widened ([why](criteria/README.md)).
 - **Not the same build patch on both sides.** Both builds come from the same source commit. Each has a patch that changes build files only, and the Linux references were built with an earlier version of it, so every result says `same_source: false` ([why](results/qnx-qemu/README.md#same-source-commit-two-build-patches)).
 - **Not a way to remake the recordings.** The recordings and the Linux reference captures are given. The simulator, the recorder and the Linux replay are not in this repository.
 - **Not the same bridge image as you will build.** The captures here went through the bridge with its original prebuilt libraries, which are not published; `bridge/Dockerfile` builds it from public ones ([limits](results/qnx-qemu/README.md#limits)).
@@ -87,6 +87,7 @@ All on QNX 8.0 in QEMU x86_64, on one laptop. Files and checksums: [results/qnx-
 | [`adapter/`](adapter/README.md) | Publishes a recording and captures the outputs |
 | [`interfaces/`](interfaces/README.md) | The three file formats, samples and a validator |
 | [`comparator/`](comparator/README.md) | Pass, fail or invalid |
+| [`criteria/`](criteria/README.md) | The limits a replay is judged with, and where they come from |
 | [`view/`](view/README.md) | One HTML page of a run |
 | [`tools/`](tools/README.md) | Checksum manifests; how far apart two captures are |
 | [`recordings/`](recordings/README.md) | The recorded drives and the Linux reference captures |

@@ -126,12 +126,12 @@ To see what is on the bus during a replay, and that nothing else is: `qnx/qemu/r
 C=results/qnx-qemu
 R=recordings/engage-only-20261210-1
 python3 comparator/compare.py --reference $R/linux-reference.output-capture.jsonl \
-    --candidate out/replays/engage-only-1-output-capture.jsonl --criteria $C/criteria-tight.json \
+    --candidate out/replays/engage-only-1-output-capture.jsonl --criteria criteria/judged.json \
     --recording $R/input-recording.jsonl --result out/result-engage-only.json; echo "status $?"
 
 S=recordings/speed-loss-20261210-1
 python3 comparator/compare.py --reference $S/linux-reference.output-capture.jsonl \
-    --candidate out/replays/speed-loss-1-output-capture.jsonl --criteria $C/criteria-tight-cancel-required.json \
+    --candidate out/replays/speed-loss-1-output-capture.jsonl --criteria criteria/judged-cancel-required.json \
     --recording $S/input-recording.jsonl --result out/result-speed-loss.json; echo "status $?"
 ```
 
@@ -146,7 +146,7 @@ Expected, twice: a line `pass` with the result file, one line for each of the th
 
 **Which run is judged.** The engagement-only and the speed-loss recordings are judged with the tight criteria. The recording with a speed key (`nominal-20261210-1`) is only shown, with `criteria-loose.json`: after a speed key the Linux build differs from itself by up to 20 km/h between two replays, so tight criteria can never pass there.
 
-**The limits are narrow.** They come from a few replays on one machine. On the speed-loss recording a correct run needed 0.244 against a limit of 0.25 for the acceleration request. If your run fails by a little on that signal, replay again and say so.
+**The limits are narrow.** They come from a few replays on one machine ([where they come from](../criteria/README.md)). Of ten correct replays measured, the largest needed 0.279 against the limit of 0.35 for the acceleration request. If your run fails by a little on that signal, replay again and say so.
 
 ## 7. See it fail
 
@@ -157,7 +157,7 @@ EXTRA_PATCH=qnx/defects/no-cancel-on-speed-loss.patch \
 patch -R -d out/qnx-build/work -p1 < qnx/defects/no-cancel-on-speed-loss.patch
 
 python3 comparator/compare.py --reference $S/linux-reference.output-capture.jsonl \
-    --candidate out/replays/speed-loss-defect-1-output-capture.jsonl --criteria $C/criteria-tight-cancel-required.json \
+    --candidate out/replays/speed-loss-defect-1-output-capture.jsonl --criteria criteria/judged-cancel-required.json \
     --recording $S/input-recording.jsonl --result out/result-speed-loss-defect.json; echo "status $?"
 ```
 

@@ -159,7 +159,7 @@ docker network rm xverse-someip
 
 ## If a run fails by a little
 
-The limits are narrow. They come from a few replays on one machine: 100 ms in time, 0.5 km/h in target speed, 0.25 in the acceleration request. On the speed-loss recording a correct run needed 0.244 against the limit of 0.25. If your run fails on that signal by a little, run `make replay` again, and say so if you report a result.
+The limits are narrow. They come from a few replays on one machine: 100 ms in time, 0.5 km/h in target speed, 0.35 in the acceleration request ([where they come from](../criteria/README.md)). Of ten correct replays measured, the largest needed 0.279. If your run fails on that signal by a little, run `make replay` again, and say so if you report a result.
 
 ## What these steps do not do
 

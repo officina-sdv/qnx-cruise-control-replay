@@ -15,8 +15,8 @@ run() {  # name, recording folder, criteria file
   [ "$status" = 2 ] && busy_hint
   lines+=("$1: $(verdict_word $status)   capture $capture   result $result")
 }
-run engage-only "$ENGAGE" criteria-tight.json
-run speed-loss "$LOSS" criteria-tight-cancel-required.json
+run engage-only "$ENGAGE" judged.json
+run speed-loss "$LOSS" judged-cancel-required.json
 head1 "Summary (expected: pass, pass)"
 printf '  %s\n' "${lines[@]}"
 [ "$bad" = 0 ] && echo && echo "${G}Both runs pass.${N} See a page: python3 view/make_view.py out/page.html --recording … (docs/getting-started.md, step 6)"
