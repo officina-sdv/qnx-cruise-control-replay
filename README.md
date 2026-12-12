@@ -5,17 +5,7 @@ This repository answers that for one function, with evidence that you can repeat
 
 A cruise-control component (built on Eclipse S-CORE, from the X-Verse simulation project) is built from the same source commit for Linux and for **QNX 8.0**. One drive in a simulator is recorded on Linux. The recording is replayed into the QNX build, which runs in a QNX 8.0 guest in QEMU. The outputs are compared with those of the Linux build, and a comparator says **pass**, **fail** or **invalid**.
 
-```mermaid
-flowchart LR
-    A[Drive in a simulator<br/>on Linux] -->|recorded once| B[(Input recording)]
-    B -->|replay| C[Linux build<br/>of the component]
-    B -->|replay| D[QNX 8.0 build<br/>in QEMU]
-    C --> E[(Reference outputs)]
-    D --> F[(Candidate outputs)]
-    E --> G{Comparator}
-    F --> G
-    G --> H[pass / fail / invalid<br/>and one page that shows why]
-```
+![From one recorded drive to a verdict: the drive in a simulator on Linux is recorded once; the recording is replayed into the Linux build and into the QNX 8.0 build in QEMU; the reference outputs and the candidate outputs go to the comparator, which says pass, fail or invalid, with one page that shows why.](docs/images/from-drive-to-verdict.png)
 
 ## Try it in one minute (no QNX needed)
 

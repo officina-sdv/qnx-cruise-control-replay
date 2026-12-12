@@ -11,24 +11,9 @@ The replay is **open loop**: the recording does not react to what the component 
 
 ## What runs during a replay into QNX
 
-```mermaid
-flowchart LR
-    subgraph Laptop
-      AD[adapter/replay_capture.py<br/>publishes the recording,<br/>captures the outputs]
-      R[Zenoh router<br/>container, port 7447]
-      BR[bridge container<br/>Zenoh to SOME/IP<br/>172.31.42.2]
-    end
-    subgraph QNX["QNX 8.0 guest in QEMU · 172.31.42.3"]
-      SD[someipd<br/>SOME/IP daemon]
-      GW[gatewayd<br/>gateway]
-      CC[cruise_control_main<br/>the component]
-    end
-    AD <-->|Zenoh| R
-    R <-->|Zenoh| BR
-    BR <-->|SOME/IP over a TAP device<br/>on a Docker network| SD
-    SD <--> GW
-    GW <-->|shared memory| CC
-```
+![What runs during a replay: on the laptop, the adapter talks Zenoh to a router container, which talks Zenoh to the bridge container at 172.31.42.2; the bridge talks SOME/IP over a TAP device on a Docker network to the QNX 8.0 guest in QEMU at 172.31.42.3, where someipd, gatewayd and cruise_control_main run; gatewayd and the component share memory.](images/what-runs-during-a-replay.png)
+
+The drawings of this repository are pictures made from the text files beside them in [`images/`](images/) (Mermaid).
 
 | Part | What it does | Where |
 |---|---|---|

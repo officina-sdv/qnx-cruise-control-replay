@@ -1,0 +1,9 @@
+flowchart LR
+    A["Drive in a simulator<br/>on Linux"] -->|"recorded once"| B[("Input recording")]
+    B -->|"replay"| C["Linux build<br/>of the component"]
+    B -->|"replay"| D["QNX 8.0 build<br/>in QEMU"]
+    C --> E[("Reference outputs")]
+    D --> F[("Candidate outputs")]
+    E --> G{"Comparator"}
+    F --> G
+    G --> H["pass / fail / invalid<br/>and one page that shows why"]

@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Laptop
+      AD["adapter/replay_capture.py<br/>publishes the recording,<br/>captures the outputs"]
+      R["Zenoh router<br/>container, port 7447"]
+      BR["bridge container<br/>Zenoh to SOME/IP<br/>172.31.42.2"]
+    end
+    subgraph QNX["QNX 8.0 guest in QEMU · 172.31.42.3"]
+      SD["someipd<br/>SOME/IP daemon"]
+      GW["gatewayd<br/>gateway"]
+      CC["cruise_control_main<br/>the component"]
+    end
+    AD <-->|"Zenoh"| R
+    R <-->|"Zenoh"| BR
+    BR <-->|"SOME/IP over a TAP device<br/>on a Docker network"| SD
+    SD <--> GW
+    GW <-->|"shared memory"| CC
