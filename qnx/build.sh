@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # Build the S-CORE cruise control and its gateway services.
 # Usage: qnx/build.sh linux-x86_64|qnx-x86_64|qnx-aarch64

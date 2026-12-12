@@ -94,6 +94,9 @@ class Judge:
 
 
 def main(argv):
+    if argv and argv[0] in ("-h", "--help"):     # asked for the usage: print it, status 0
+        print(__doc__.strip())
+        return 0
     confirm = "--confirm" in argv
     argv = [arg for arg in argv if arg != "--confirm"]
     if len(argv) < 3:

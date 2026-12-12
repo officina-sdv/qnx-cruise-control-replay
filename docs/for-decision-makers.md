@@ -18,6 +18,8 @@ One vehicle function, a cruise control built on the open Eclipse S-CORE stack, w
 | A fault: the speed signal is lost | The QNX build asked to leave cruise control after 1.14 s; the Linux build after 1.12 to 1.13 s |
 | A defect put in on purpose | The check failed, as it must |
 | Missing or cut data | Reported as invalid, never as a pass |
+| The check as part of everyday work | A change pushed to the repository starts the whole check by itself, and the commit gets a green or a red mark with a report ([how](from-a-push-to-a-check.md)) |
+| A new drive, not only a stored one | Two drives made in a simulator were recorded and checked on QNX within the same hour: pass and pass |
 
 Everything is in this repository: the source, the recordings, the outputs, the limits, the verdicts and the steps to repeat it. A person who has never seen the project can check the recorded evidence in one minute and repeat the QNX run in about half an hour, on a laptop, with the free QNX licence.
 

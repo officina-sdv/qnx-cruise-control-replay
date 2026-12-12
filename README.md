@@ -36,7 +36,7 @@ The guide with every step explained: [docs/getting-started.md](docs/getting-star
 
 ## What was shown
 
-All on QNX 8.0 in QEMU x86_64, on one laptop. Files and checksums: [results/qnx-qemu](results/qnx-qemu/README.md).
+All on QNX 8.0 in QEMU x86_64, on two laptops. Files and checksums: [results/qnx-qemu](results/qnx-qemu/README.md).
 
 | Run | Verdict |
 |---|---|
@@ -45,15 +45,23 @@ All on QNX 8.0 in QEMU x86_64, on one laptop. Files and checksums: [results/qnx-
 | The same fault, with a component deliberately broken by a patch | **fail**: it never asks to leave cruise control |
 | A capture or a recording with one sample removed | **invalid**, never a pass |
 | A drive with speed keys | pass with loose limits; shown only, not judged |
-| **The workflow on GitHub, four stages, QNX on a lab machine** (2026-12-12, committed recordings): [the good build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565), [the deliberately broken build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49019781116) | **green** (pass, pass) and **red** (pass, fail), as they must |
+| **The workflow on GitHub, four stages, QNX on a lab machine** (2026-12-12, committed recordings): [the good build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565), [the deliberately broken build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49019781116), and [a run started by a push](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49021084094) | **green** (pass, pass), **red** (pass, fail) as it must, and **green** with the checks on the commit |
 | **Two drives made live in the simulation on 2026-12-12**, replayed the same hour ([files](results/live-20261212/README.md)) | **pass** and **pass**; with the broken component the fault drive fails |
+
+## From a push to a check
+
+The check also runs by itself. A push to `main` starts four stages: the recorded evidence, the drive, QNX 8.0 in QEMU on a lab machine, and one report. The commit gets a green or a red check, and the report says why.
+
+![A push starts four stages: recorded evidence and the drive on machines of GitHub, QNX 8.0 in QEMU on a lab machine, then the report; the commit gets a green or a red check.](docs/images/from-a-push-to-a-check.png)
+
+What each stage does, the runs you can open, and what it does not do yet: [docs/from-a-push-to-a-check.md](docs/from-a-push-to-a-check.md).
 
 ## Who are you?
 
 | You | Start here |
 |---|---|
 | I set up machines and want it running | [docs/getting-started.md](docs/getting-started.md), then [docs/troubleshooting.md](docs/troubleshooting.md) |
-| I write software and want to know how it works | [docs/how-it-works.md](docs/how-it-works.md), then the README of each folder |
+| I write software and want to know how it works | [docs/how-it-works.md](docs/how-it-works.md), [docs/from-a-push-to-a-check.md](docs/from-a-push-to-a-check.md), then the README of each folder |
 | I decide whether my company should work this way | [docs/for-decision-makers.md](docs/for-decision-makers.md) |
 
 ## What this is not

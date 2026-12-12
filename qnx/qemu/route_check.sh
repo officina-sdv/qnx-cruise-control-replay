@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # What is on the bus during a replay into QNX, read from the running processes.
 # It runs one replay with replay_qnx.sh and, while the adapter runs, writes down:

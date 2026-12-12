@@ -13,6 +13,21 @@ This is a demonstration for a developer's own machine. It is not hardened and mu
 
 Everything a replay starts, it stops when it ends, also when it fails.
 
+## The workflow and the lab machine
+
+The workflow `.github/workflows/end-to-end.yml` runs one stage on a machine of ours (a self-hosted runner), because QNX needs a licence that a machine of GitHub does not have. A self-hosted runner on a public repository runs what the repository tells it to run, so:
+
+| Rule | How it is kept |
+|---|---|
+| Code from a fork never runs on the lab machine | The workflow starts only on a push to `main` and by hand ("Run workflow"); it has no `pull_request` trigger. Both need write access to this repository |
+| A workflow from an outside contributor needs approval | Repository setting: approval required for all external contributors |
+| The run can read the repository and nothing more | `permissions: contents: read` in the workflow, and the repository's default token is read-only. The workflow uses no secret |
+| `main` cannot be deleted or have its history replaced | A repository rule on the default branch |
+| Secrets pushed by mistake are stopped | Secret scanning with push protection is on |
+| The run's public log names no person | The runner works in a folder and with a home folder that name nobody; each published log was searched |
+
+If you fork this repository and register your own runner: keep these rules, start the runner only while you want it to take jobs, and never add a `pull_request` trigger to a workflow that uses it.
+
 ## What is not in this repository
 
 No QNX Software Development Platform, no QNX licence file, no program built for QNX, no password, no token, no private key other than the public test key named above. A scan for these ran on every commit before it was published.

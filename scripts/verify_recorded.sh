@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # No QNX needed. Compare the recorded QNX captures of results/qnx-qemu with the Linux references
 # again and check that each verdict is the one the results page states. Status 0 when all are.

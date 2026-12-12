@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # Show that the check can fail: build a component that ignores the lost speed signal, replay the
 # fault into it on QNX, compare. The patch is always taken out again. Status 0 when the verdict is fail.

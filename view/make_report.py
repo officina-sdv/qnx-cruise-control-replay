@@ -531,6 +531,9 @@ def _complain(text):
 
 
 def main(argv):
+    if argv and argv[0] in ("-h", "--help"):     # asked for the usage: print it, status 0
+        print(__doc__.strip())
+        return 0
     parser = _Parser(prog="make_report.py", add_help=False, allow_abbrev=False, formatter_class=_Plain)
     parser.add_argument("page")
     parser.add_argument("--summary")

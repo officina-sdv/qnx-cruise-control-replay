@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # The last stage of a triggered run: one report of the whole run, from the files the other stages kept.
 #   scripts/ci_report.sh <folder that holds the downloaded artifacts>

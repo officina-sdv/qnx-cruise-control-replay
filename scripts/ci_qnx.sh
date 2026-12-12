@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # What the lab machine does for one triggered run: build for QNX 8.0, replay the two judged recordings
 # into QNX in QEMU, compare, write the pages and a summary. With DEFECT=1 the component is broken on

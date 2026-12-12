@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # Stage S1 of a triggered run: where the drive comes from. It writes the folder that the QNX stages replay:
 #   <out>/engage-only/{input-recording.jsonl,linux-reference.output-capture.jsonl,MANIFEST.json}

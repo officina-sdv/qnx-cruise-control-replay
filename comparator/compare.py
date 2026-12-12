@@ -406,6 +406,9 @@ class _Parser(argparse.ArgumentParser):
 
 
 def main(argv):
+    if argv and argv[0] in ("-h", "--help"):     # asked for the usage: print it, status 0
+        print(__doc__.strip())
+        return 0
     parser = _Parser(prog=NAME, add_help=False, allow_abbrev=False, formatter_class=_Plain)
     for name in ("--reference", "--candidate", "--result"):
         parser.add_argument(name, required=True)

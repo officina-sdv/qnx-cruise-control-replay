@@ -565,6 +565,9 @@ def validate_file(path, fmt=None):
 
 
 def main(argv):
+    if argv and argv[0] in ("-h", "--help"):     # asked for the usage: print it, status 0
+        print(__doc__.strip())
+        return 0
     fmt = None
     if len(argv) >= 2 and argv[0] == "--format":
         fmt, argv = argv[1], argv[2:]

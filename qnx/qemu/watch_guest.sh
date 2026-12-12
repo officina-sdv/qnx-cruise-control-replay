@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # Show the serial console of the QNX guest of the next replay, live. Start it BEFORE replay_qnx.sh,
 # in a second terminal, from the root of the clone. Ctrl-C ends it.

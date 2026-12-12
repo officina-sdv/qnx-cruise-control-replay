@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
 # Build a QNX x86_64 image with a trivial program, the cruise control, gatewayd and someipd,
 # boot it in QEMU and run commands on the serial console. Run qnx/build.sh qnx-x86_64 first.

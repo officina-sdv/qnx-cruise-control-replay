@@ -23,6 +23,15 @@ Everything that is specific to QNX 8.0: the build, the boot image, the run in QE
 | `compare_image_programs.py` | Compares a program taken out of the image with the program as built |
 | `score_rules_imagefs-license-env.patch` | Lets the image tool find your QNX licence without root |
 
+Two names that show up in the scripts and logs:
+
+| Name | What it is |
+|---|---|
+| `hackathon_qemu` | A folder that `qemu.sh` makes **inside the build's working copy** of the component (`out/qnx-build/work/hackathon_qemu/`). It holds the files of `qemu/` and what the image needs, so that the build tool can build the boot image there. It is made again on every build; nothing in it is kept in this repository |
+| `/opt/officina` | The folder **inside the QNX guest** where the image puts the three programs, their libraries (`lib/`) and their configuration (`config/`). It exists only in the guest's memory while QEMU runs |
+
+Every script answers `--help` with what it does and what it takes.
+
 By hand, from the root of the repository (`QNX_FILES` is the folder of your QNX download):
 
 ```sh
