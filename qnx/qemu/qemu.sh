@@ -80,7 +80,7 @@ cd /opt/officina && for f in cruise_control_main gatewayd someipd; do echo \"GUE
 sleep 15
 $alive
 echo GUEST-READY"
-    for _ in $(seq "${HOLD_MIN:-3}"); do commands="$commands
+    for _ in $(seq "${HOLD_MIN:-2}"); do commands="$commands
 sleep 60"; done
     commands="$commands
 $logs

@@ -41,7 +41,7 @@ The same four steps were run on one laptop with two drives made in the simulatio
 ## What it does not do yet
 
 - **No board.** Stage 3 runs QNX in QEMU. A stage for a Raspberry Pi 5 is not in the workflow.
-- **No triggered run with a live drive** has been made.
+- **No triggered run with a live drive** is listed here yet.
 - **One lab machine.** When it is off, stage 3 waits and the run does not finish.
 
 ## Run the stages yourself
@@ -54,4 +54,6 @@ scripts/ci_report.sh out/artifacts               # stage 4; open out/report/repo
 DEFECT=1 DRIVE_DIR=out/drive scripts/ci_qnx.sh   # see it fail
 ```
 
-To use the workflow in your own fork you need a self-hosted runner with the label `qnx-lab` on a machine that passes `make check`.
+To use the workflow in your own fork you need a self-hosted runner with the label `qnx-lab` on a machine that passes `make check`. For `drive: live` you need a second runner with the label `sim-lab`, started with the variable `SIM_LAB_DRIVE` set to a command of yours that takes one folder and fills it as [`scripts/ci_simulate.sh`](../scripts/ci_simulate.sh) describes; without that variable a run asked for a live drive fails and says so.
+
+A commit whose message holds `[skip ci]` starts no run; changes to pages only are pushed that way here, so not every commit of `main` carries checks.

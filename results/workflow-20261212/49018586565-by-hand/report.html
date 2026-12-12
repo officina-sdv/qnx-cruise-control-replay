@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Run report · 06f58d3df339</title><style>
+.viz-root { color-scheme: light; --surface: #ffffff; --raised: #f5f6f7; --ink: #191919; --ink-2: #5c5c5c; --grid: #e7e7e7;
+  --base: #8f8f8f; --s1: #257de0; --s2: #f47230; --s3: #00b894; --band: rgba(11,11,11,0.07); --ring: rgba(11,11,11,0.14);
+  --link: #1557b0; --good: #1a7f37; --warning: #fbb315; --critical: #c62828; --neutral: #5c5c5c;
+  --pass-tint: #eaf6ec; --fail-tint: #fdeeee; --invalid-tint: #fff5d9; --none-tint: #f1f1f1; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { color-scheme: dark;
+  --surface: #191919; --raised: #222222; --ink: #efefef; --ink-2: #a8a8a8; --grid: #303030; --base: #5a5a5a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --band: rgba(255,255,255,0.10); --ring: rgba(255,255,255,0.14);
+  --link: #8ab8f5; --pass-tint: #12301b; --fail-tint: #3b1717; --invalid-tint: #3a2c08; --none-tint: #262626; } }
+:root[data-theme="dark"] .viz-root { color-scheme: dark;
+  --surface: #191919; --raised: #222222; --ink: #efefef; --ink-2: #a8a8a8; --grid: #303030; --base: #5a5a5a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --band: rgba(255,255,255,0.10); --ring: rgba(255,255,255,0.14);
+  --link: #8ab8f5; --pass-tint: #12301b; --fail-tint: #3b1717; --invalid-tint: #3a2c08; --none-tint: #262626; }
+html { background: #ffffff; } @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #191919; } }
+html[data-theme="dark"] { background: #191919; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+body { margin: 0; }
+.viz-root { background: var(--surface); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  max-width: 1000px; margin: 0 auto; padding: 24px 24px 56px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; overflow-wrap: anywhere; }
+h2 { font-size: 20px; line-height: 1.3; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--grid); }
+h3 { font-size: 15px; margin: 24px 0 4px; }
+p, li, dd { max-width: 78ch; } p { margin: 8px 0; }
+a { color: var(--link); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; overflow-wrap: anywhere; }
+.eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.lead { font-size: 16px; margin: 0 0 12px; }
+.about { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0 0 12px; font-size: 14px; }
+.about div { display: flex; gap: 6px; min-width: 0; } .about dt { color: var(--ink-2); white-space: nowrap; }
+.about dt::after { content: ":"; } .about dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.contents ul { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.quiet, .note, .legend, caption, .page-foot { color: var(--ink-2); } .note { margin: 4px 0; }
+.quiet, .note, .legend, caption, .page-foot { font-size: 14px; }
+.banner { border: 1px solid var(--ring); border-left: 4px solid var(--base); border-radius: 4px; padding: 8px 12px; margin: 12px 0;
+  max-width: none; overflow-wrap: anywhere; }
+.banner.synthetic::before { content: "\25B3  "; } .banner.mismatch, .banner.invalid-file { border-left-color: var(--critical); }
+.banner.mismatch::before, .banner.invalid-file::before { content: "\2715  "; }
+.verdict-box { --tone: var(--neutral); --tint: var(--none-tint); border: 1px solid var(--ring); border-left: 8px solid var(--tone);
+  border-radius: 6px; background: var(--tint); padding: 16px 20px; margin: 0 0 16px; }
+.verdict-box.pass { --tone: var(--good); --tint: var(--pass-tint); } .verdict-box.fail { --tone: var(--critical); --tint: var(--fail-tint); }
+.verdict-box.invalid { --tone: var(--warning); --tint: var(--invalid-tint); }
+.verdict { display: flex; align-items: center; gap: 12px; font-size: 26px; line-height: 1.2; margin: 0; }
+.verdict .word { text-transform: uppercase; letter-spacing: 0.02em; }
+.meaning { font-size: 16px; margin: 10px 0 4px; overflow-wrap: anywhere; } .origin { margin: 0; overflow-wrap: anywhere; }
+.verdict-box h3 { margin: 14px 0 2px; } .reasons { margin: 4px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.reasons li { margin: 2px 0; }
+.status-sign { flex: none; display: inline-block; width: 36px; height: 36px; line-height: 36px; border-radius: 18px; text-align: center;
+  font-size: 22px; font-weight: 700; color: #ffffff; background: var(--neutral); }
+.status-sign.pass { background: var(--good); } .status-sign.fail { background: var(--critical); }
+.status-sign.invalid { background: var(--warning); color: #0b0b0b; }
+.table-wrap { overflow-x: auto; margin: 12px 0 16px; }
+table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding-bottom: 6px; font-weight: 600; } th, td { text-align: left; vertical-align: top; padding: 5px 20px 5px 8px;
+  border-bottom: 1px solid var(--grid); } th { font-weight: 600; color: var(--ink-2); }
+thead th { border-bottom: 1px solid var(--base); vertical-align: bottom; } th[title] { cursor: help; }
+tbody tr:nth-child(even) { background: var(--raised); }
+.num { text-align: right; white-space: nowrap; }
+.checks tr[data-met="false"] .met { font-weight: 700; } .checks .met::before { content: "\2713\00A0"; }
+.checks tr[data-met="false"] .met::before { content: "\2715\00A0"; }
+.members { width: 100%; } .members th { white-space: nowrap; width: 1%; } .members th::first-letter { text-transform: uppercase; }
+.members td { overflow-wrap: anywhere; min-width: 200px; padding-right: 8px; }
+.pairs { list-style: none; margin: 0; padding: 0; } .pairs li { max-width: none; }
+.chart-wrap { overflow-x: auto; }
+svg.chart { display: block; width: 100%; min-width: 640px; height: auto; touch-action: pan-y; }
+svg.chart:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.grid { stroke: var(--grid); stroke-width: 1; } .base, .tick { stroke: var(--base); stroke-width: 1; }
+.axis { fill: var(--ink-2); font-size: 11px; } .name, .value { fill: var(--ink); font-size: 12px; } .value { font-size: 11px; }
+.name { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.dot { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
+svg { --c: var(--ink-2); } svg [data-origin="recording"], svg[data-origin="recording"] { --c: var(--s1); } svg [data-origin="reference"] { --c: var(--s2); }
+svg [data-origin="candidate"] { --c: var(--s3); }
+.series { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.series[data-origin="candidate"] { stroke-dasharray: 7 4; }
+.end { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
+.loss { fill: var(--band); } .loss-edge { stroke: var(--base); stroke-width: 1; } .loss-label { fill: var(--ink-2); font-size: 12px; }
+.engaged { fill: var(--c); }
+.event path { stroke-width: 2; fill: var(--surface); stroke: var(--c); }
+.event[data-value="true"] path, .event[data-series="speed_adjustment"] path { fill: var(--c); stroke: var(--surface); stroke-width: 1.5; }
+.malformed path, .event[data-value="malformed"] path { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; }
+.key-shape.cross { fill: none; stroke: var(--c); stroke-linecap: round; }
+pre.given { margin: 4px 0 12px; padding: 8px 12px; border: 1px solid var(--ring); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.cross { stroke: var(--ink-2); stroke-width: 1; }
+.unmatched { stroke: var(--ink); stroke-width: 1; } .unmatched-head { fill: var(--ink); }
+.key-svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; } .key-sign { margin-right: 6px; color: var(--ink); }
+.key.bar { height: 8px; border: 0; border-radius: 4px; background: var(--s1); }
+.key-shape { stroke-width: 2; } .key-shape.filled { fill: var(--c); stroke: none; }
+.key-shape.hollow { fill: var(--surface); stroke: var(--c); }
+.legend { margin: 0 0 4px; max-width: none; } .key-item { display: inline-block; margin-right: 18px; }
+.key { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.key.s1 { border-color: var(--s1); } .key.s2 { border-color: var(--s2); } .key.s3 { border-color: var(--s3); } .key.dashed { border-top-style: dashed; }
+#tip { position: fixed; z-index: 2; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--base);
+  border-radius: 6px; padding: 8px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.18); width: max-content; }
+#tip .when { color: var(--ink-2); margin-bottom: 4px; } #tip .row { white-space: nowrap; } #tip strong { margin-right: 6px; }
+#tip .what { color: var(--ink-2); }
+summary { cursor: pointer; color: var(--link); width: max-content; max-width: 100%; padding: 2px 0; }
+.terms { margin: 12px 0 0; } .terms div { margin: 0 0 10px; } .terms dt { font-weight: 600; } .terms dd { margin: 0; }
+.page-foot { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--grid); }
+@media (max-width: 560px) { .viz-root { padding: 16px 16px 40px; } h1 { font-size: 21px; } h2 { font-size: 18px; margin-top: 32px; }
+  .verdict { font-size: 22px; } .verdict-box { padding: 14px; border-left-width: 6px; } th, td { padding-right: 12px; } }
+@media print { .viz-root { max-width: none; padding: 0; font-size: 10.5pt; } .contents, #tip { display: none; }
+  .table-wrap, .chart-wrap { overflow: visible; } svg.chart { min-width: 0; } a { color: inherit; text-decoration: none; }
+  h2, h3, caption, .legend { break-after: avoid; } tr, svg.chart, .verdict-box, .banner { break-inside: avoid; }
+  .verdict-box, .status-sign, tbody tr { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+.status-sign.small { width: 20px; height: 20px; line-height: 20px; border-radius: 10px; font-size: 13px; margin-right: 6px; }
+.verdict-box .why { margin: 8px 0 0; padding-left: 20px; overflow-wrap: anywhere; } .verdict-box .why li { margin: 2px 0; }
+.drive-box { border: 1px solid var(--ring); border-left: 8px solid var(--base); border-radius: 6px; padding: 12px 20px; margin: 0 0 12px; }
+.drive-box .word { text-transform: uppercase; letter-spacing: 0.02em; font-weight: 700; }
+.drive-box p { margin: 4px 0; }
+.results td { white-space: nowrap; } .results td.reason { white-space: normal; min-width: 180px; overflow-wrap: anywhere; }
+.results { width: 100%; } .results th, .results td { padding-right: 14px; }
+.results td.state { font-weight: 600; }
+.absent { border: 1px dashed var(--base); border-radius: 6px; background: var(--raised); color: var(--ink-2); padding: 12px 20px; }
+.absent p { margin: 4px 0; } .absent .state { font-size: 18px; font-weight: 700; }
+section.did-not-run h2 { color: var(--ink-2); }
+.limits { padding-left: 20px; } .limits li { margin: 6px 0; }
+@media (max-width: 560px) { .drive-box, .absent { padding: 10px 14px; } .drive-box { border-left-width: 6px; }
+  .members th, .members td { display: block; width: auto; min-width: 0; } .members th { border-bottom: 0; padding-bottom: 0; }
+  caption { max-width: calc(100vw - 32px); } }
+@media print { .drive-box, .absent { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style></head><body><div class="viz-root"><header class="page-head"><p class="eyebrow">Run report</p><h1>Report of one triggered run</h1><p class="lead">This page gathers what one triggered run produced: a drive of a cruise control component is replayed into the same component built for QNX 8.0, and the outputs are compared with those of the Linux build. It repeats what the files of the run say; the only thing it works out itself is the line for the whole run.</p><dl class="about"><div><dt>Commit</dt><dd><code>06f58d3df3391eae7ce3e8a6689174e586367489</code></dd></div><div><dt>Run</dt><dd><a href="https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565" rel="noopener">https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565</a></dd></div></dl><nav class="contents" aria-label="On this page"><ul><li><a href="#overall">The whole run</a></li><li><a href="#drive">Where the drive came from</a></li><li><a href="#qemu">QNX 8.0 in QEMU</a></li><li><a href="#limits">What this run does not show</a></li></ul></nav></header><main><section id="overall" data-overall="pass" aria-labelledby="overall-title"><h2 id="overall-title">The whole run</h2><div class="verdict-box pass"><p class="verdict"><span class="status-sign pass" aria-hidden="true">✓</span> <strong>Run: <span class="word">pass</span></strong></p><p class="meaning">Every expected target ran, and every comparison result of the run is pass.</p><ul class="why"><li>Every expected target ran (QNX 8.0 in QEMU), and all 2 results are pass.</li></ul></div><p class="quiet">Rule: pass only when every expected target ran and every result is pass; fail when a result is fail; invalid when none is fail and one is invalid; incomplete when a target or a result is missing.</p></section><section id="drive" data-drive="recorded" aria-labelledby="drive-title"><h2 id="drive-title">Where the drive came from</h2><div class="drive-box"><p><span class="word">recorded</span></p><p>No simulation ran in this run. The drive is the recordings committed in the repository, as the drive folder of the run says.</p></div><p class="quiet">Drives of this run: engage-only-20261210-1 and speed-loss-20261210-1.</p></section><section id="qemu" data-target="qemu" data-ran="true" aria-labelledby="qemu-title"><h2 id="qemu-title">QNX 8.0 in QEMU</h2><div class="table-wrap" role="region" tabindex="0" aria-label="What ran, from target.json and the header of the capture engage-only-ci49018586565a1"><table class="members"><caption>What ran, from target.json and the header of the capture engage-only-ci49018586565a1</caption><tbody><tr data-identity="target" data-member="system" data-value="QNX qnx-score 8.0.0 2026/02/27-11:02:56EST x86pc x86_64"><th scope="row">system</th><td>QNX qnx-score 8.0.0 2026/02/27-11:02:56EST x86pc x86_64</td></tr><tr data-identity="target" data-member="component_source_revision" data-value="5ef65debedc8a2c4f32a057573ee50d97712d275"><th scope="row">component source revision</th><td><code>5ef65debedc8a2c4f32a057573ee50d97712d275</code></td></tr><tr data-identity="target" data-member="patches" data-value="dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce"><th scope="row">patches</th><td><code>dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce</code></td></tr><tr data-identity="target" data-member="toolchain" data-value="Bazel 8.7.0 with --config=score-qnx-x86_64 and QNX SDP 8.0"><th scope="row">toolchain</th><td>Bazel 8.7.0 with --config=score-qnx-x86_64 and QNX SDP 8.0</td></tr><tr data-identity="target" data-member="programs_as_built" data-value="cruise_control_main: 84c258f12080cefaa8eaac9817a1be3d12012e4fe9512cbe07473568d31add70; gatewayd: 2db80c5abf36172775574b931e50ed60c432d9f9a1d2034d0f31c7f25e5504ee; someipd: 9fc63fd220babf0ae664252362a14c8444b5b07219e239c76cbab7783f985532"><th scope="row">programs as built</th><td><ul class="pairs"><li>cruise_control_main: <code>84c258f12080cefaa8eaac9817a1be3d12012e4fe9512cbe07473568d31add70</code></li><li>gatewayd: <code>2db80c5abf36172775574b931e50ed60c432d9f9a1d2034d0f31c7f25e5504ee</code></li><li>someipd: <code>9fc63fd220babf0ae664252362a14c8444b5b07219e239c76cbab7783f985532</code></li></ul></td></tr></tbody></table></div><div class="table-wrap" role="region" tabindex="0" aria-label="Replays into QNX 8.0 in QEMU, each compared with the Linux reference"><table class="results"><caption>Replays into QNX 8.0 in QEMU, each compared with the Linux reference</caption><thead><tr><th scope="col" title="the run_id of the input recording, and the name of the replay">Recorded drive</th><th scope="col" title="the verdict of the comparison result file; this page computes none">Verdict</th><th scope="col" class="num" title="values of target_speed captured, from the end record of the capture">Target speed</th><th scope="col" class="num" title="values of acceleration_request captured, from the end record of the capture">Acceleration</th><th scope="col" class="num" title="values of cancel captured, from the end record of the capture">Cancel</th><th scope="col" title="the first of the reasons in the result file, or why there is no verdict">First reason if not pass</th><th scope="col">Page</th></tr></thead><tbody><tr data-replay="engage-only-ci49018586565a1" data-state="pass"><td>engage-only-20261210-1<br><span class="quiet">replay engage-only-ci49018586565a1</span></td><td class="state" data-state="pass"><span class="status-sign small pass" aria-hidden="true">✓</span>pass</td><td class="num">175</td><td class="num">175</td><td class="num">0</td><td class="reason"></td><td><a href="qnx-run-49018586565/pages/engage-only-ci49018586565a1.html" aria-label="Page of the replay engage-only-ci49018586565a1">open page</a></td></tr><tr data-replay="speed-loss-ci49018586565a1" data-state="pass"><td>speed-loss-20261210-1<br><span class="quiet">replay speed-loss-ci49018586565a1</span></td><td class="state" data-state="pass"><span class="status-sign small pass" aria-hidden="true">✓</span>pass</td><td class="num">80</td><td class="num">80</td><td class="num">3</td><td class="reason"></td><td><a href="qnx-run-49018586565/pages/speed-loss-ci49018586565a1.html" aria-label="Page of the replay speed-loss-ci49018586565a1">open page</a></td></tr></tbody></table></div><p class="quiet">The three number columns are the output values captured from the component during the replay: target speed, acceleration request and cancel.</p></section><section id="limits" aria-labelledby="limits-title"><h2 id="limits-title">What this run does not show</h2><ul class="limits"><li>Not a closed loop. The simulator does not run during a replay, and the QNX component drives nothing: the recording does not react to what the component asks for.</li><li>QEMU is an emulator, not a board. In this run the component did not run on hardware.</li><li>Not a timing proof. The limits of the comparison are tens of milliseconds (here up to 100 ms between two matching values), as wide as the Linux build differs from itself between two replays; they are listed on the page of each replay.</li><li>Not the same build on both sides. A result that says same_source: false compared two builds that do not have the same source revision and patches; the page of the replay names both.</li><li>Not a new drive. The recordings and the Linux reference captures were made earlier and are given.</li><li>Not a safety argument for the component or for QNX.</li></ul></section></main><footer class="page-foot"><p>One file, made by make_report.py from the files of the run. It loads nothing from outside.</p></footer></div></body></html>

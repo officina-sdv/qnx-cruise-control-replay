@@ -22,6 +22,6 @@ row "A capture with one sample removed"                    2 $NOMINAL qnx-qemu-n
 row "A recording with one sample removed"                  2 $NOMINAL qnx-qemu-nominal-1.output-capture.jsonl criteria-loose.json recordings/missing-data-20261210-1/input-recording.one-sample-removed.jsonl
 row "Drive with speed keys, loose limits (shown, not judged)" 0 $NOMINAL qnx-qemu-nominal-1.output-capture.jsonl criteria-loose.json
 echo
-(cd "$C" && sha256sum --check --quiet SHA256SUMS) && echo "The files of $C have the checksums of SHA256SUMS." || bad=1
+(cd "$C" && if command -v sha256sum > /dev/null; then sha256sum --check --quiet SHA256SUMS; else shasum -a 256 -c SHA256SUMS > /dev/null; fi) && echo "The files of $C have the checksums of SHA256SUMS." || bad=1
 [ "$bad" = 0 ] && echo "${G}Every recorded verdict is confirmed.${N} Pages to look at: make pages" || echo "${R}Something differs from what the results page states.${N}"
 exit $bad

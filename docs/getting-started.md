@@ -37,7 +37,7 @@ That is all of level 1. You have checked the evidence; you have not yet run anyt
 | | |
 |---|---|
 | A machine | x86_64, Ubuntu 22.04 (what this ran on), with KVM. About 15 GB of free disk |
-| Time | About 30 minutes the first time, most of it waiting for builds |
+| Time | About 45 minutes the first time, most of it waiting for builds |
 | A QNX account | Free, for non-commercial use. You download QNX yourself; it is not in this repository |
 | Root | Once, for one network device |
 
@@ -80,7 +80,7 @@ export QNX_FILES=~/qnx-files
 make check
 ```
 
-It goes through six groups and prints `OK` or `MISSING` for each thing, with the command that fixes it. At this point you should see `MISSING` only in groups 3, 4 and 5; the next steps make those.
+It goes through six groups and prints `OK` or `MISSING` for each thing, with the command that fixes it. At this point you should see `MISSING` only in groups 3, 4 and 5; the next steps make those. While something is missing, the last lines are `N thing(s) missing. Do the first one, then run 'make check' again.` and `make: *** [Makefile:26: check] Error 1`: that second line is `make` saying that the check found something, not a fault of its own.
 
 ### Step 4: prepare (5 minutes, no root)
 
@@ -124,7 +124,7 @@ Summary (expected: pass, pass)
   speed-loss: pass   capture out/replays/…   result out/…
 ```
 
-To watch the QNX guest boot and start the programs, run this in a second terminal before `make replay`:
+To watch the QNX guest boot and start the programs, run this in a second terminal before `make replay` (it follows the first of the two guests; start it again for the second):
 
 ```sh
 qnx/qemu/watch_guest.sh

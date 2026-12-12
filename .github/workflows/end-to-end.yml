@@ -38,7 +38,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
       - name: Compare the recorded QNX runs with the Linux reference again
         run: make verify
       - name: Tests of the tools
@@ -51,11 +53,16 @@ jobs:
     runs-on: ${{ inputs.drive == 'live' && fromJSON('["self-hosted", "sim-lab"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
       - name: Two drives and their Linux references
+        env:
+          # A run asked for a live drive must not fall back to the recordings without a word.
+          REQUIRE_LIVE: ${{ inputs.drive == 'live' && '1' || '' }}
         run: scripts/ci_simulate.sh out/drive
       - name: Hand the drive to the QNX stages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         with:
           name: drive
           path: out/drive/
@@ -67,11 +74,12 @@ jobs:
     runs-on: [self-hosted, qnx-lab]
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
+          persist-credentials: false
           clean: false        # keeps out/ (the Python environment) between runs
       - name: Take the drive of this run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
         with:
           name: drive
           path: out/drive
@@ -82,7 +90,7 @@ jobs:
         run: scripts/ci_qnx.sh
       - name: Keep the captures, the results and the pages
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         with:
           name: qnx-run-${{ github.run_id }}
           path: out/ci/
@@ -95,9 +103,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
       - name: Take everything the stages kept
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
         with:
           path: out/artifacts
       - name: One page for the whole run
@@ -106,7 +116,7 @@ jobs:
         run: scripts/ci_report.sh out/artifacts
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         with:
           name: report-${{ github.run_id }}
           path: out/report/

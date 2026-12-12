@@ -72,6 +72,35 @@ The checksums under `binaries` in a capture header are those of the programs as 
 
 From `qnx-qemu-engage-only-2` on, the guest prints the SHA-256 of its three programs before it starts them, and the capture's notes carry them beside those of the build output. The five shared libraries in the image were not compared this way.
 
+## The output period: a difference inside the limits
+
+The component sends its outputs once in each round of its control loop, and ends a round with a relative sleep of 50 ms (`component/score/cruise_control/src/cruise_control.cpp`, `std::this_thread::sleep_for(period)`; `kControlPeriodMs = 50`). So a round lasts 50 ms plus the work of the round plus whatever the sleep takes longer.
+
+Time between two values of `target_speed`, as the adapter on the laptop received them (`tools/output_period.py`):
+
+| Capture | Build | Values | Median | Smallest | Largest |
+|---|---|---|---|---|---|
+| `recordings/engage-only-20261210-1`, Linux reference | Linux | 181 | 50.26 ms | 49.12 | 51.83 |
+| `recordings/speed-loss-20261210-1`, Linux reference | Linux | 82 | 50.33 ms | 49.46 | 51.26 |
+| `recordings/nominal-20261210-1`, Linux reference | Linux | 180 | 50.30 ms | 49.37 | 51.77 |
+| `results/live-20261212/drive/engage-only`, Linux reference | Linux | 181 | 50.17 ms | 49.57 | 51.17 |
+| `results/live-20261212/drive/speed-loss`, Linux reference | Linux | 82 | 50.20 ms | 49.27 | 51.53 |
+| `qnx-qemu-engage-only-1` | QNX 8.0 in QEMU | 178 | 51.04 ms | 49.49 | 52.63 |
+| `qnx-qemu-engage-only-2` | QNX 8.0 in QEMU | 177 | 51.03 ms | 49.91 | 52.26 |
+| `qnx-qemu-speed-loss-1` | QNX 8.0 in QEMU | 81 | 50.99 ms | 42.05 | 53.41 |
+| `qnx-qemu-nominal-1` | QNX 8.0 in QEMU | 178 | 51.03 ms | 49.77 | 52.38 |
+| `qnx-qemu-nominal-2` | QNX 8.0 in QEMU | 178 | 51.02 ms | 48.63 | 52.89 |
+| `results/live-20261212/qnx-run-local`, engagement | QNX 8.0 in QEMU | 178 | 51.02 ms | 49.53 | 52.94 |
+| `results/live-20261212/qnx-run-local`, speed loss | QNX 8.0 in QEMU | 81 | 51.03 ms | 49.65 | 52.29 |
+
+**What this shows.** In all five Linux captures a round takes 50.2 to 50.3 ms; in all seven QNX captures 51.0 ms. That is why a QNX capture holds three or four values fewer than its Linux reference. The verdicts do not change: the limit between two matching values is 100 ms.
+
+**What it does not show.** The times are taken on the laptop, behind the bridge and the router, so the smallest and largest figures include that path; only the median speaks about the component. The cause was not measured. A relative sleep that lasts about one millisecond longer fits a system clock that ticks once a millisecond, but nothing here proves it, and QEMU is not a board. A loop that must keep an exact period would wake at absolute times instead of sleeping for a length of time; the component was not changed.
+
+## Which bridge image
+
+The captures of this folder were made on 2026-12-11 through a bridge image with the original project's prebuilt libraries, which are not published. Replays through the image that `bridge/Dockerfile` builds, the only one a reader can build, passed as well; those of 2026-12-11 are not in this folder, but the runs of the workflow of 2026-12-12 were made on a machine set up with `make setup`, which builds that image ([`../workflow-20261212/`](../workflow-20261212/README.md)).
+
 ## Checksums
 
 ```sh

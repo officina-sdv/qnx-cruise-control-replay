@@ -1,0 +1,189 @@
+{
+  "format": "comparison-result",
+  "version": 1,
+  "result_id": "comparison-20261212T195824Z-84ed4ecf",
+  "created_utc": "2026-12-12T19:58:24Z",
+  "comparator": {
+    "name": "compare.py",
+    "version": "1"
+  },
+  "synthetic": false,
+  "input_recording": {
+    "run_id": "engage-only-20261210-1",
+    "sha256": "ad5fc9dcf09386347ac0591c3b456d86e0f2fbb6c235ac3e553a095340ab3223",
+    "end_ns": 18610648648,
+    "samples": 2327,
+    "synthetic": false,
+    "verified": true,
+    "revisions": {
+      "x-verse": "47ac5539eac7ccb3f089b4bca58a5e891ce57372",
+      "x-verse vecu/s-core": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+      "x-verse bridges/someip": "70cdbf8f1fa34e4369684ffd974b0247d5be7cb7",
+      "x-verse bridges/carla": "553c66b5d6e52c1777e19050d048cefbb103134e",
+      "x-verse vecu/vcu_zenoh": "c15aea204c7054f683420f240d6fb44dc74e9226"
+    }
+  },
+  "reference": {
+    "sha256": "689a4ee54fbeda26585517c10c9233d6d0d2a552b6327e20cd98e06ab4f3e02e",
+    "valid": true,
+    "run_id": "linux-engage-only-20261210-r1",
+    "role": "reference",
+    "source": "replay",
+    "synthetic": false,
+    "started_before_zero_ns": 15000093132,
+    "build": {
+      "component": "cruise_control_main",
+      "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+      "patches": [
+        "b052d4c924e57e9e3247d3bd786f0e7b37f32d6c939cd6166cde66d7e9ab8b83"
+      ],
+      "toolchain": "Bazel 8.7.0 with the toolchain of ghcr.io/eclipse-score/devcontainer:v1.11.0",
+      "binaries": [
+        {
+          "name": "cruise_control_main",
+          "sha256": "d853b9a02f4d93748d2f880b9f4ca3ae159b8ef05101de4145929f0ed8e8553d"
+        },
+        {
+          "name": "gatewayd.exe",
+          "sha256": "ad97993c407d55628fd32c081a705a10bb6e7ce94ca11a75585d4df766e1b755"
+        },
+        {
+          "name": "someipd.exe",
+          "sha256": "3ae887285c026e5f14e667cf966b80c71022009982654af995c40ecfb5dfc739"
+        }
+      ]
+    },
+    "configuration": {
+      "CRUISE_DEBOUNCE_FAILED_MS": "100",
+      "CRUISE_DEBOUNCE_PASSED_MS": "150",
+      "CRUISE_SIGNAL_BUDGET_MS": "1000",
+      "CRUISE_STARTUP_GRACE_MS": "2000"
+    },
+    "target": {
+      "os": "linux",
+      "os_version": "Ubuntu 24.04.5 LTS in a container, kernel 6.8.0-149-generic",
+      "arch": "x86_64",
+      "kind": "host",
+      "machine": "container of docker_setup-adas_score:latest 16c7a14c7a98 on a laptop, Intel(R) Core(TM) i9-14900HX"
+    },
+    "end_ns": 19610813416,
+    "replay": {
+      "samples_published": 2327,
+      "max_lateness_ns": 352601
+    }
+  },
+  "candidate": {
+    "sha256": "ee69847a04dd03de70c7b5d3550db71c780e917eb97edaa2890f1d29457d7e7d",
+    "valid": true,
+    "run_id": "engage-only-ci49018586565a1",
+    "role": "candidate",
+    "source": "replay",
+    "synthetic": false,
+    "started_before_zero_ns": 15000339993,
+    "build": {
+      "component": "cruise_control_main",
+      "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+      "patches": [
+        "dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce"
+      ],
+      "toolchain": "Bazel 8.7.0 with --config=score-qnx-x86_64 and QNX SDP 8.0",
+      "binaries": [
+        {
+          "name": "cruise_control_main",
+          "sha256": "84c258f12080cefaa8eaac9817a1be3d12012e4fe9512cbe07473568d31add70"
+        },
+        {
+          "name": "gatewayd",
+          "sha256": "2db80c5abf36172775574b931e50ed60c432d9f9a1d2034d0f31c7f25e5504ee"
+        },
+        {
+          "name": "someipd",
+          "sha256": "9fc63fd220babf0ae664252362a14c8444b5b07219e239c76cbab7783f985532"
+        }
+      ]
+    },
+    "configuration": {
+      "CRUISE_DEBOUNCE_FAILED_MS": "100",
+      "CRUISE_DEBOUNCE_PASSED_MS": "150",
+      "CRUISE_SIGNAL_BUDGET_MS": "1000",
+      "CRUISE_STARTUP_GRACE_MS": "2000"
+    },
+    "target": {
+      "os": "qnx",
+      "os_version": "QNX qnx-score 8.0.0 2026/02/27-11:02:56EST x86pc x86_64",
+      "arch": "x86_64",
+      "kind": "emulator",
+      "machine": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32) with KVM, 2 processors, 1 GB, on a laptop, 13th Gen Intel(R) Core(TM) i7-13850HX"
+    },
+    "end_ns": 19610745876,
+    "replay": {
+      "samples_published": 2327,
+      "max_lateness_ns": 437959
+    }
+  },
+  "same_source": false,
+  "same_configuration": true,
+  "criteria": {
+    "signals": {
+      "target_speed": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 0.5,
+        "require_samples": true
+      },
+      "acceleration_request": {
+        "max_time_shift_ns": 100000000,
+        "max_abs_difference": 0.35,
+        "require_samples": true
+      },
+      "cancel": {
+        "max_time_shift_ns": 100000000,
+        "require_samples": false
+      }
+    },
+    "max_replay_lateness_ns": 2000000
+  },
+  "window_end_ns": 18610648648,
+  "checks": [
+    {
+      "signal": "target_speed",
+      "reference_judged": 181,
+      "candidate_judged": 175,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 181,
+      "candidate_compared": 175,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    },
+    {
+      "signal": "acceleration_request",
+      "reference_judged": 181,
+      "candidate_judged": 175,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 181,
+      "candidate_compared": 175,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    },
+    {
+      "signal": "cancel",
+      "reference_judged": 0,
+      "candidate_judged": 0,
+      "reference_malformed": 0,
+      "candidate_malformed": 0,
+      "reference_compared": 0,
+      "candidate_compared": 0,
+      "reference_unmatched": 0,
+      "candidate_unmatched": 0,
+      "first_unmatched_ns": null,
+      "met": true
+    }
+  ],
+  "verdict": "pass",
+  "reasons": []
+}

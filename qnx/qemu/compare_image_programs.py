@@ -34,6 +34,9 @@ def read(path):
 
 
 def main(argv):
+    if argv and argv[0] in ("-h", "--help"):     # asked for the usage: print it, status 0
+        print(__doc__.strip())
+        return 0
     if not argv or len(argv) % 2:
         print(__doc__, file=sys.stderr)
         return 2

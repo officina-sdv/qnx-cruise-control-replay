@@ -20,7 +20,7 @@ make pages      # writes the result pages; open them in a browser
 
 `make verify` prints seven lines, each with the verdict that was recorded and the verdict now. `make` alone lists every command.
 
-## Run it on QNX yourself (about 30 minutes the first time)
+## Run it on QNX yourself (about 45 minutes the first time)
 
 You need an x86_64 Linux machine with KVM, Docker, and **your own free QNX licence and QNX SDP 8.0 download**. Neither is in this repository.
 
@@ -36,7 +36,7 @@ The guide with every step explained: [docs/getting-started.md](docs/getting-star
 
 ## What was shown
 
-All on QNX 8.0 in QEMU x86_64, on two laptops. Files and checksums: [results/qnx-qemu](results/qnx-qemu/README.md).
+All on QNX 8.0 in QEMU x86_64. The results kept in this repository were made on one laptop; the runs of the workflow on a second one. Files and checksums: [results/qnx-qemu](results/qnx-qemu/README.md).
 
 | Run | Verdict |
 |---|---|
@@ -45,7 +45,9 @@ All on QNX 8.0 in QEMU x86_64, on two laptops. Files and checksums: [results/qnx
 | The same fault, with a component deliberately broken by a patch | **fail**: it never asks to leave cruise control |
 | A capture or a recording with one sample removed | **invalid**, never a pass |
 | A drive with speed keys | pass with loose limits; shown only, not judged |
-| **The workflow on GitHub, four stages, QNX on a lab machine** (2026-12-12, committed recordings): [the good build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565), [the deliberately broken build](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49019781116), and [a run started by a push](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49021084094) | **green** (pass, pass), **red** (pass, fail) as it must, and **green** with the checks on the commit |
+| **The workflow on GitHub** (four stages, QNX on a lab machine, committed recordings; [the reports](results/workflow-20261212/README.md)): started by hand, [run 49018586565](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49018586565) | **green**: pass and pass |
+| The same with the deliberately broken component, [run 49019781116](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49019781116) | **red, as it must be**: pass and fail |
+| The same started by a push, [run 49021084094](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49021084094) | **green**, with the checks on the commit |
 | **Two drives made live in the simulation on 2026-12-12**, replayed the same hour ([files](results/live-20261212/README.md)) | **pass** and **pass**; with the broken component the fault drive fails |
 
 ## From a push to a check
@@ -68,8 +70,8 @@ What each stage does, the runs you can open, and what it does not do yet: [docs/
 
 - **Not a closed loop.** The simulator does not run during a replay and the QNX component drives nothing. The recording does not react to what the component asks for.
 - **Not a board.** The target is QEMU. The component did not run on hardware.
-- **Not a timing proof.** The limits (100 ms, 0.5 km/h, 0.35 for the acceleration request) are as wide as the component differs from itself between two replays, measured on a few runs on one machine. The first results were judged with 0.25; one correct replay in ten then needed more, so the limit was widened ([why](criteria/README.md)).
-- **Not the same build patch on both sides.** Both builds come from the same source commit. Each has a patch that changes build files only, and the Linux references were built with an earlier version of it, so every result says `same_source: false` ([why](results/qnx-qemu/README.md#same-source-commit-two-build-patches)).
+- **Not a timing proof.** The limits (100 ms, 0.5 km/h, 0.35 for the acceleration request) are at least as wide as the Linux build differs from itself between two replays (0.138 for the acceleration request), and were widened after one QNX replay needed 0.279; all of it measured on a few runs. The first results were judged with 0.25; one correct replay in ten then needed more, so the limit was widened ([why](criteria/README.md)).
+- **Not the same build patch on both sides.** Both builds come from the same source commit. Each has a patch that changes build files only, and the Linux references were built with an earlier version of it, so every result of 2026-12-11 says `same_source: false`; the results of the live drives of 2026-12-12 say `true`, because their Linux references were built with the same patch ([why](results/qnx-qemu/README.md#same-source-commit-two-build-patches)).
 - **Not a way to remake the recordings.** The recordings and the Linux reference captures are given. The simulator, the recorder and the Linux replay are not in this repository.
 - **Not the same bridge image as you will build.** The captures here went through the bridge with its original prebuilt libraries, which are not published; `bridge/Dockerfile` builds it from public ones ([limits](results/qnx-qemu/README.md#limits)).
 - **Not a safety argument** for the component or for QNX.
@@ -91,7 +93,7 @@ What each stage does, the runs you can open, and what it does not do yet: [docs/
 |---|---|
 | [`docs/`](docs/README.md) | The guides |
 | [`scripts/`](scripts/README.md) | What the `make` commands run |
-| [`component/`](component/) | The cruise-control component, source only, as exported from its repository |
+| [`component/`](component/ABOUT.md) | The cruise-control component, source only, as exported from its repository; `ABOUT.md` says what is used here |
 | [`qnx/`](qnx/README.md) | Building for QNX 8.0, the QNX image for QEMU, the replay into the guest, the deliberate defect |
 | [`bridge/`](bridge/README.md) | The bridge between Zenoh and SOME/IP that carries the values to and from the component |
 | [`adapter/`](adapter/README.md) | Publishes a recording and captures the outputs |

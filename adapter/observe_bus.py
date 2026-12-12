@@ -13,6 +13,10 @@ import sys
 import threading
 import time
 
+if sys.argv[1:2] in (["-h"], ["--help"]):     # asked for the usage: print it without needing Zenoh
+    print(__doc__.strip())
+    sys.exit(0)
+
 import zenoh
 
 

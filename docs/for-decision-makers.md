@@ -21,7 +21,7 @@ One vehicle function, a cruise control built on the open Eclipse S-CORE stack, w
 | The check as part of everyday work | A change pushed to the repository starts the whole check by itself, and the commit gets a green or a red mark with a report ([how](from-a-push-to-a-check.md)) |
 | A new drive, not only a stored one | Two drives made in a simulator were recorded and checked on QNX within the same hour: pass and pass |
 
-Everything is in this repository: the source, the recordings, the outputs, the limits, the verdicts and the steps to repeat it. A person who has never seen the project can check the recorded evidence in one minute and repeat the QNX run in about half an hour, on a laptop, with the free QNX licence.
+Everything needed to check the evidence and to repeat the QNX side is in this repository: the source, the recordings, the outputs, the limits, the verdicts and the steps. The simulator that made the recordings is not. The recorded evidence can be checked in one minute; the QNX run is meant to be repeated in under an hour on a laptop with the free QNX licence. So far it was repeated on a second laptop of ours, not yet by a person outside the project.
 
 ## Why it matters to an OEM or a Tier-1
 
@@ -35,8 +35,10 @@ Everything is in this repository: the source, the recordings, the outputs, the l
 
 - It ran in an emulator (QEMU), **not on vehicle hardware**.
 - It is **open loop**: the recorded drive does not react to the function. It shows that the function gives the same answers to the same inputs, not that a vehicle drives the same.
-- It covers **one function, three recorded drives and one fault**, with a few runs on one machine. The limits are as wide as the Linux build differs from itself, which is tens of milliseconds; it is **not a real-time or a safety proof**.
+- It covers **one function, three recorded drives and one fault**, with a few runs on one machine. The limits are at least as wide as the Linux build differs from itself between two replays (a tenth of a second between two matching values); it is **not a real-time or a safety proof**.
 - The component and the bridge come from another project; what is new here is the method and the tools around them.
+- The evidence files carry checksums, **not signatures**: they show that files agree, not who made them. A proof between companies would need signed files.
+- The source of the component comes from a project whose repository is not public: the commit named here cannot be opened by a reader.
 
 ## What adopting it would mean
 

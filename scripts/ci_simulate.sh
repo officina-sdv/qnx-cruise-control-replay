@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;; esac   # the usage is the comment below
 # SPDX-License-Identifier: Apache-2.0
-# Stage S1 of a triggered run: where the drive comes from. It writes the folder that the QNX stages replay:
+# Stage 2 of a triggered run, "The drive": where the drive comes from. It writes the folder that the QNX stages replay:
 #   <out>/engage-only/{input-recording.jsonl,linux-reference.output-capture.jsonl,MANIFEST.json}
 #   <out>/speed-loss/…            <out>/drive.json   ("source": "live" or "recorded")
 #
@@ -18,6 +18,10 @@ if [ -n "${SIM_LAB_DRIVE:-}" ]; then
   [ -x "$SIM_LAB_DRIVE" ] || { echo "SIM_LAB_DRIVE is set but is not a command that can be run"; exit 2; }
   head1 "Live drives in the simulation (this takes about ten minutes)"
   "$SIM_LAB_DRIVE" "$out" 2>&1 | clean; status=${PIPESTATUS[0]}
+elif [ -n "${REQUIRE_LIVE:-}" ]; then
+  echo "FAILED: a live drive was asked for, and this machine has no command for it (SIM_LAB_DRIVE is not set)."
+  echo "        The runner with the label sim-lab must be started with that variable; see docs/from-a-push-to-a-check.md."
+  exit 2
 else
   head1 "No simulation on this machine: the committed recordings are used"
   rm -rf "$out"; mkdir -p "$out/engage-only" "$out/speed-loss"

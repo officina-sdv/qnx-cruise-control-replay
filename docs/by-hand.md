@@ -123,7 +123,6 @@ To see what is on the bus during a replay, and that nothing else is: `qnx/qemu/r
 ## 6. Compare with the Linux reference
 
 ```sh
-C=results/qnx-qemu
 R=recordings/engage-only-20261210-1
 python3 comparator/compare.py --reference $R/linux-reference.output-capture.jsonl \
     --candidate out/replays/engage-only-1-output-capture.jsonl --criteria criteria/judged.json \
@@ -165,7 +164,7 @@ The patch makes the component ignore the loss of the speed signal. It is applied
 
 Expected: `fail`, `status 1`: `cancel` not met, with the 3 reference samples unmatched and no candidate sample. Sometimes one acceleration request is unmatched too.
 
-`$S` and `$C` are those of step 6; set them again in a new shell. If the replay is refused or fails, the comparison says "no result", status 3: the patch was taken out by the third line, so apply it again before you replay again.
+`$S` is that of step 6; set them again in a new shell. If the replay is refused or fails, the comparison says "no result", status 3: the patch was taken out by the third line, so apply it again before you replay again.
 
 ## 8. Look at a result
 

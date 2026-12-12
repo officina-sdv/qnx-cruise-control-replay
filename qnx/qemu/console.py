@@ -17,6 +17,9 @@ COMMAND_TIMEOUT = 90
 
 
 def main() -> int:
+    if sys.argv[1:2] in (["-h"], ["--help"]):     # asked for the usage: print it, status 0
+        print(__doc__.strip())
+        return 0
     if len(sys.argv) < 4 or sys.argv[2] != "--":
         print(__doc__, file=sys.stderr)
         return 2

@@ -13,7 +13,7 @@ The replay is **open loop**: the recording does not react to what the component 
 
 ![What runs during a replay: on the laptop, the adapter talks Zenoh to a router container, which talks Zenoh to the bridge container at 172.31.42.2; the bridge talks SOME/IP over a TAP device on a Docker network to the QNX 8.0 guest in QEMU at 172.31.42.3, where someipd, gatewayd and cruise_control_main run; gatewayd and the component share memory.](images/what-runs-during-a-replay.png)
 
-The drawings of this repository are pictures made from the text files beside them in [`images/`](images/) (Mermaid).
+The drawings of this repository are pictures made from the text files beside them in [`images/`](images/) (`.mmd`: Mermaid; `.svg`).
 
 | Part | What it does | Where |
 |---|---|---|
@@ -55,6 +55,7 @@ Two replays of one recording into the **same** Linux build do not give the same 
 - **The file on the target is not the file you built.** The QNX image tool keeps the code and data of a program byte for byte but rewrites its headers and drops symbols. The guest now prints the checksums of what it runs, and each capture carries both.
 - **A replay that ends well can have captured nothing.** With a bridge built against mismatched headers, everything started and not one output arrived. A replay now fails when it captured no output.
 - **"Started" is not "running".** A container reports a start seconds before the component process exists. The wait before the replay is measured, and written into the capture.
+- **The port changed the rhythm, a little.** The component waits 50 ms between two rounds with a relative sleep. On Linux a round comes every 50.2 to 50.3 ms; on QNX 8.0 in QEMU every 51.0 ms, in every capture. Both are inside the limits, and the comparison still shows it: the QNX run gives three or four values fewer over 9 seconds. Measured with `tools/output_period.py`; the table and what is not known about the cause are in [the results](../results/qnx-qemu/README.md#the-output-period-a-difference-inside-the-limits).
 - **SOME/IP discovery needs multicast,** which QEMU's default network does not carry. The guest gets a TAP device on the bridge's Docker network.
 
 ## Changing things

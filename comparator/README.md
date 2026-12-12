@@ -23,6 +23,6 @@ python3 comparator/compare.py \
 | 2 | invalid | Data is missing, cut, late, or the files do not belong together. Never a pass |
 | 3 | no result | Nothing was written: wrong command line, a file that cannot be read, a result file that is there already |
 
-Status 0 means pass and nothing else, so that a script can rely on it. That is why `--help` alone also ends with status 3.
+Status 0 means pass and nothing else, so that a script can rely on it; the one exception is `--help`, which prints the usage and ends with status 0. A wrong command line prints the usage and ends with status 3.
 
 The limits are in the criteria file, not in the program. A result file is never written over. How it decides, step by step: [`../interfaces/public/INTERFACES.md`](../interfaces/public/INTERFACES.md), section 6; in short: [`../docs/how-it-works.md`](../docs/how-it-works.md#how-the-comparator-decides).

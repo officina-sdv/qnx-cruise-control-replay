@@ -19,9 +19,12 @@ The results of 2026-12-11 in [`../results/qnx-qemu/`](../results/qnx-qemu/README
 | Committed, Linux against Linux, three repeats | 0.138, 0.032, 0.138 |
 | Live drive A, QNX in QEMU | 0.187 |
 | Live drive B, QNX in QEMU, two replays | 0.082, 0.082 |
-| Live drive C, QNX in QEMU, two replays | 0.119, **0.279** |
+| Live drive C, QNX in QEMU, the good build | 0.119 |
+| Live drive C, QNX in QEMU, the deliberately broken build (its defect does not touch the engagement) | **0.279** |
 
-One correct replay in ten was over 0.25, by a single value: the first acceleration request after the engagement, whose size depends on where the component's 50 ms cycle sits against the inputs. The same drive gave 0.119 in one replay and 0.279 in the next. So the limit was widened to 0.35.
+One replay in ten was over 0.25, by a single value, and it was a replay whose engagement behaviour is correct: the build with the deliberate defect, which changes only the reaction to a lost speed signal. The value is the first acceleration request after the engagement, whose size depends on where the component's 50 ms cycle sits against the inputs. The same drive gave 0.119 with the good build and 0.279 with the other. So the limit was widened to 0.35.
+
+Where the files are: the committed replays in `recordings/` and `results/qnx-qemu/`; drive C in `results/live-20261212/` (the 0.279 capture under `with-defect/`); the captures of the live drives A and B are not in this repository.
 
 What does not depend on this limit: the deliberately broken component fails because it never asks to leave cruise control, which is the `cancel` check.
 
