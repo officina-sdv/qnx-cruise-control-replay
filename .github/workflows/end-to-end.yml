@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-# From a push to a verdict. Two jobs:
+# From a push to a verdict. Four jobs:
 #   recorded-evidence  on GitHub's own machine, no QNX: the recorded QNX runs are compared again, the tools' tests run
+#   drive              where the drive comes from: the committed recordings, or two live drives in the
+#                      simulation on the simulation machine (manual start with drive = live)
 #   qnx-in-qemu        on the lab machine (a self-hosted runner): the component is built for QNX 8.0, booted in QEMU,
-#                      fed the recorded drives, and compared with the Linux reference
+#                      fed the drives, and compared with the Linux reference
+#   report             one page for the whole run
 # It starts on a push to main or by hand ("Run workflow"). It never starts on a pull request: the lab machine runs
 # only what someone with write access put there (see SECURITY.md).
 name: End to end on QNX
@@ -12,6 +15,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      drive:
+        description: "Where the drive comes from: recorded (the committed recordings) or live (the simulation machine must be on)"
+        type: choice
+        options: [recorded, live]
+        default: recorded
       defect:
         description: "Break the component on purpose: the run must end red"
         type: boolean
@@ -36,18 +44,41 @@ jobs:
       - name: Tests of the tools
         run: make test
 
+  drive:
+    name: The drive (${{ inputs.drive == 'live' && 'live, simulation machine' || 'recorded' }})
+    needs: recorded-evidence
+    # A live drive runs on the simulation machine (a self-hosted runner); a recorded one anywhere.
+    runs-on: ${{ inputs.drive == 'live' && fromJSON('["self-hosted", "sim-lab"]') || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Two drives and their Linux references
+        run: scripts/ci_simulate.sh out/drive
+      - name: Hand the drive to the QNX stages
+        uses: actions/upload-artifact@v4
+        with:
+          name: drive
+          path: out/drive/
+          if-no-files-found: error
+
   qnx-in-qemu:
     name: QNX 8.0 in QEMU (lab machine)
-    needs: recorded-evidence
+    needs: drive
     runs-on: [self-hosted, qnx-lab]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           clean: false        # keeps out/ (the Python environment) between runs
+      - name: Take the drive of this run
+        uses: actions/download-artifact@v4
+        with:
+          name: drive
+          path: out/drive
       - name: Build for QNX 8.0, replay in QEMU, compare
         env:
           DEFECT: ${{ inputs.defect && '1' || '' }}
+          DRIVE_DIR: out/drive
         run: scripts/ci_qnx.sh
       - name: Keep the captures, the results and the pages
         if: always()
@@ -55,4 +86,28 @@ jobs:
         with:
           name: qnx-run-${{ github.run_id }}
           path: out/ci/
+          if-no-files-found: warn
+
+  report:
+    name: Report of the run
+    needs: [drive, qnx-in-qemu]
+    if: always() && needs.drive.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take everything the stages kept
+        uses: actions/download-artifact@v4
+        with:
+          path: out/artifacts
+      - name: One page for the whole run
+        env:
+          EXPECTED_TARGETS: qemu
+        run: scripts/ci_report.sh out/artifacts
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ github.run_id }}
+          path: out/report/
           if-no-files-found: warn

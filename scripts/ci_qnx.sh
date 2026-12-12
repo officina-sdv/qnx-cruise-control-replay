@@ -33,6 +33,10 @@ if [ -n "${DEFECT:-}" ]; then
   export EXTRA_PATCH="$defect"
 fi
 
+if [ -n "${DRIVE_DIR:-}" ]; then
+  head1 "The drive of this run"
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("source: %s" % d["source"])' "$DRIVE_DIR/drive.json" || { echo "no drive.json in the drive folder"; exit 2; }
+fi
 head1 "4. Replay into QNX 8.0 in QEMU and compare with the Linux reference"
 STAMP="$stamp" scripts/replay_and_compare.sh > "$ci/replay.log.raw" 2>&1; status=$?
 clean < "$ci/replay.log.raw" > "$ci/replay.log"; rm -f "$ci/replay.log.raw"
@@ -64,6 +68,17 @@ done
   echo; echo "Target: $(grep -h -m1 'guest: QNX' "$ci"/*-steps.log 2> /dev/null | sed 's/.*guest: //' | head -1)"
   echo; echo "Component source: \`$(head -1 "$ci/build-manifest.txt" 2> /dev/null | awk '{print $3}')\`. The captures, the results and a page for each run are in the artifact of this run."
 } >> "$summary"
+# Which target this folder is of, for the report of the run.
+python3 - "$ci" <<'TARGET'
+import glob, json, sys
+ci = sys.argv[1]; system = ""
+for log in sorted(glob.glob(ci + "/*-steps.log")):
+    for line in open(log, encoding="utf-8", errors="replace"):
+        if " guest: QNX" in line:
+            system = line.split(" guest: ", 1)[1].strip(); break
+    if system: break
+json.dump({"target": "qemu", "system": system}, open(ci + "/target.json", "w"), indent=1)
+TARGET
 [ "$summary" = "$ci/summary.md" ] && cat "$summary"
 echo; echo "status $status (0: both runs pass)"
 exit $status
