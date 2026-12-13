@@ -1,0 +1,41 @@
+{
+ "run_id": "speed-loss-pi-3c",
+ "role": "candidate",
+ "synthetic": false,
+ "build": {
+  "component": "cruise_control_main",
+  "source_revision": "5ef65debedc8a2c4f32a057573ee50d97712d275",
+  "patches": [
+   "dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce"
+  ],
+  "toolchain": "Bazel 8.7.0 with --config=score-qnx-aarch64 and QNX SDP 8.0",
+  "binaries": [
+   {
+    "name": "cruise_control_main",
+    "sha256": "6922b5d0ea3efa2e0013804683d4b46efc4bdc8fe5485fb23b2a50b7e3fc8911"
+   },
+   {
+    "name": "gatewayd",
+    "sha256": "d85f3340ea09ad279d22f028ac9321f8465627d83ef56a0e63ad25e33f23abc8"
+   },
+   {
+    "name": "someipd",
+    "sha256": "dab4ea05a19846e49bd5f686eca2fc277ea02aa96541613a4cb4e339a446b113"
+   }
+  ]
+ },
+ "configuration": {
+  "CRUISE_DEBOUNCE_FAILED_MS": "100",
+  "CRUISE_DEBOUNCE_PASSED_MS": "150",
+  "CRUISE_SIGNAL_BUDGET_MS": "1000",
+  "CRUISE_STARTUP_GRACE_MS": "2000"
+ },
+ "target": {
+  "os": "qnx",
+  "os_version": "QNX 8.0.0 2025/07/30-19:17:34EDT RaspberryPi5 aarch64le",
+  "arch": "aarch64",
+  "kind": "board",
+  "machine": "Raspberry Pi 5, 8 GB, 4 Cortex-A76 processors, QNX Quick Start Target Image, Ethernet"
+ },
+ "notes": "Replayed by replay_capture.py at commit 44c4b9b994e2a41c46c1eb84e8e01245d0d6d569, launched with a wait of 15 s when the component process (cruise_control_main) was about 5.37 s old, by the laptop's clock and the 5 s that start_stack_pi.sh sleeps after it starts the component, plus the time the ssh session took to return: the time from the start of that process to time zero is started_before_zero_ns plus that age, within about one second. The configuration is what start_stack_pi.sh sets; it was not read back from the running process. The programs ran from files copied to the board, not from a boot image; read on the board before the start: cruise_control_main sha256 6922b5d0ea3efa2e0013804683d4b46efc4bdc8fe5485fb23b2a50b7e3fc8911, gatewayd sha256 d85f3340ea09ad279d22f028ac9321f8465627d83ef56a0e63ad25e33f23abc8, someipd sha256 dab4ea05a19846e49bd5f686eca2fc277ea02aa96541613a4cb4e339a446b113. Router eclipse/zenoh:1.3.4, image sha256:6469335835de4c2ac5cfeac9b8d2bc441cb19707a93e3351277cf7693fd476e9; bridge image sha256:7724bde86f19769cb2b825e6b9d4c5c0af656deba9b9a71d8854dae97d5e2a68, on the laptop's host network; board on the same network, Ethernet."
+}

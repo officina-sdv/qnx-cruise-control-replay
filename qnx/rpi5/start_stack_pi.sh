@@ -6,7 +6,7 @@
 # with "Failed to start IPC server", cruise_control_main aborted with status 134). "status" needs no root.
 # Board variant of qnx/qemu/start_stack.sh: starts gatewayd, someipd and the cruise control, in
 # that order, with the settings of the Linux reference run. Logs go to $O/run/*.log.
-# Usage: start_stack_pi.sh [start [SOME/IP address of this board] | stop | status]
+# Usage: start_stack_pi.sh [start [SOME/IP address of this board] | stop | status | new-disk]
 # Over ssh, send the output of "start" to a file or to /dev/null (start > start.log 2>&1 < /dev/null):
 # read through a pipe, the ssh command did not return while the programs ran (seen 2026-12-12).
 # Differences from the QEMU guest:
@@ -25,6 +25,14 @@ names="gatewayd someipd cruise_control_main"
 # pidin shows only the name of a program, and at most 18 characters of it.
 running() { pidin -F "%a %N" | grep -E " (gatewayd|someipd|c?ruise_control_main)[[:space:]]*$"; }
 
+# Takes the RAM disk of /tmp_discovery away: unmounts it and ends its driver. 0 when none is left.
+remove_disk() {
+  mount | grep -q " on /tmp_discovery " && umount /tmp_discovery
+  slay -f devb-ram > /dev/null 2>&1
+  i=0; while [ -e /dev/ram0 ] && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
+  ! mount | grep -q " on /tmp_discovery " && [ ! -e /dev/ram0 ]
+}
+
 case "${1:-start}" in
   stop)
     for n in cruise_control_main someipd gatewayd; do slay -f -s TERM "$n" > /dev/null 2>&1; done
@@ -37,8 +45,13 @@ case "${1:-start}" in
     for p in gatewayd someipd ruise_control_main; do pidin -F "%N" | grep -q "$p" || { echo "NOT RUNNING: $p"; rc=1; }; done
     [ -f "$R/cc.exit" ] && { cat "$R/cc.exit"; rc=1; }
     exit $rc ;;
+  new-disk)
+    # Only removes the RAM disk; "start" does the same and then makes a new one. Needs root.
+    if running > /dev/null; then echo "start_stack_pi: running; run '$0 stop' first" >&2; exit 1; fi
+    remove_disk || { echo "start_stack_pi: the RAM disk is still there"; exit 1; }
+    echo "start_stack_pi: RAM disk removed; the next start makes a new one"; exit 0 ;;
   start) [ "$(id -u)" = 0 ] || echo "start_stack_pi: WARNING: not root; someipd and cruise_control_main will end with 'Operation not permitted'" >&2 ;;
-  *) echo "usage: start_stack_pi.sh [start [address] | stop | status]" >&2; exit 2 ;;
+  *) echo "usage: start_stack_pi.sh [start [address] | stop | status | new-disk]" >&2; exit 2 ;;
 esac
 
 IP="${2:-$(ifconfig "$IF" | sed -n 's/^[[:space:]]*inet \([0-9.]*\) .*/\1/p' | head -1)}"
@@ -63,14 +76,22 @@ echo "start_stack_pi: multicast route: $(route -n get 224.0.0.1 2>&1 | grep -E '
 #      fsevmgr, so that file system sends no events ("Could not add watch ...: Function not implemented").
 # So, like the QEMU guest, a small RAM disk is started now (after fsevmgr) and mounted there. devb-ram
 # and mkqnx6fs are not in the board's image: they are copied from the QNX SDP into $O/bin (never
-# committed). What an earlier start left in the folder is removed; nothing of the stack runs here.
+# committed). Nothing of the stack runs here.
+# EVERY start makes a NEW RAM disk, as the QEMU guest gets one at every boot. Seen 2026-12-13: a RAM
+# disk that had served about thirty starts still took a watch and sent no event any more; gatewayd
+# then never found the component's service and no output left the board, without any error. A new RAM
+# disk cured it; why the events stopped was not found.
+if [ "$(id -u)" = 0 ]; then
+  remove_disk || echo "start_stack_pi: WARNING: the RAM disk of the start before could not be removed" >&2
+fi
 if [ "$(id -u)" = 0 ] && ! mount | grep -q " on /tmp_discovery "; then
   [ -L /tmp_discovery ] && rm /tmp_discovery
   if [ ! -e /dev/ram0 ]; then
     "$O/bin/devb-ram" ram capacity=1 blk ramdisk=10m,cache=512k,vnode=256 > /dev/null 2>&1 < /dev/null
     waitfor /dev/ram0 10
   fi
-  "$O/bin/mkqnx6fs" -q -b 512 -i 4096 /dev/ram0 && mount -t qnx6 /dev/ram0 /tmp_discovery && chmod 777 /tmp_discovery
+  "$O/bin/mkqnx6fs" -q -b 512 -i 4096 /dev/ram0 && mount -t qnx6 /dev/ram0 /tmp_discovery && chmod 777 /tmp_discovery &&
+    echo "start_stack_pi: new RAM disk on /tmp_discovery"
 fi
 if mount | grep -q " on /tmp_discovery "; then
   [ "$(id -u)" = 0 ] && rm -rf /tmp_discovery/mw_com_lola

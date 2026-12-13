@@ -1,0 +1,28 @@
+10:41:25Z replay engage-only-pi-3 of /var/tmp/officina-aarch64/recordings/engage-only-20261210-1/input-recording.jsonl as candidate on QNX on the Raspberry Pi 5, run engage-only-pi-3, wait 15 s
+10:41:25Z recording sha256 ad5fc9dcf09386347ac0591c3b456d86e0f2fbb6c235ac3e553a095340ab3223
+valid    /var/tmp/officina-aarch64/recordings/engage-only-20261210-1/input-recording.jsonl
+10:41:26Z component source 5ef65debedc8a2c4f32a057573ee50d97712d275, build patch dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce, adapter and scripts at 6dc2b7d765e19fb8e90871b1a0775c88c7736993
+10:41:26Z board: QNX 8.0.0 2025/07/30-19:17:34EDT RaspberryPi5 aarch64le
+10:41:26Z 0 files on the board: copied if missing or different, then checked there
+10:41:31Z   copying ./lib/libvsomeip3-cfg.so.3
+10:41:32Z   copying ./lib/libvsomeip3-e2e.so.3
+10:41:32Z   copying ./lib/libvsomeip3-sd.so.3
+10:41:33Z   copying ./lib/libvsomeip3.so.3
+10:41:36Z on the target: cruise_control_main sha256 6922b5d0ea3efa2e0013804683d4b46efc4bdc8fe5485fb23b2a50b7e3fc8911, gatewayd sha256 d85f3340ea09ad279d22f028ac9321f8465627d83ef56a0e63ad25e33f23abc8, someipd sha256 dab4ea05a19846e49bd5f686eca2fc277ea02aa96541613a4cb4e339a446b113
+10:41:36Z 1 Zenoh router, on this machine only
+10:41:37Z 2 Zenoh to SOME/IP bridge on the host network, with the laptop's address on the board's network
+10:41:39Z 3 the three programs on the board
+70107187 gatewayd          
+70139957 someipd           
+70156344 ruise_control_main
+10:41:55Z 4 adapter, launched when the component process was about 5.27 s old
+10:42:30Z adapter: exit status 0 (0 complete and valid)
+    capture written: /var/tmp/officina-aarch64/out/replays-pi/engage-only-pi-3-output-capture.jsonl (complete)
+10:42:30Z outputs captured: target_speed 178, acceleration_request 178, cancel 0
+10:42:30Z 5 the board's own check that the three programs still run
+10:42:35Z board: exit status 0 (0: the three programs ran to the end)
+    70107187 gatewayd          
+    70139957 someipd           
+    70156344 ruise_control_main
+10:42:35Z stopping
+start_stack_pi: stopped

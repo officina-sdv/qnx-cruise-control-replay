@@ -41,7 +41,7 @@ Every run ends in one page that says the verdict first, in words. Two real ones,
 
 ## What it does not show (read this before quoting it)
 
-- It ran in an emulator (QEMU), **not on vehicle hardware**.
+- It ran in an emulator (QEMU) and, in a few replays, on one Raspberry Pi 5 development board ([its files](../results/board-20261213/README.md)), **not on vehicle hardware**.
 - It is **open loop**: the recorded drive does not react to the function. It shows that the function gives the same answers to the same inputs, not that a vehicle drives the same.
 - It covers **one function, three recorded drives and one fault**, with a few runs on one machine. The limits are at least as wide as the Linux build differs from itself between two replays (a tenth of a second between two matching values); it is **not a real-time or a safety proof**.
 - The component and the bridge come from another project; what is new here is the method and the tools around them.

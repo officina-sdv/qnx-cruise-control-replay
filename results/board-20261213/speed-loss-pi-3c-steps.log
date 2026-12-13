@@ -1,0 +1,24 @@
+10:49:42Z replay speed-loss-pi-3c of /var/tmp/officina-aarch64/recordings/speed-loss-20261210-1/input-recording.jsonl as candidate on QNX on the Raspberry Pi 5, run speed-loss-pi-3c, wait 15 s
+10:49:42Z recording sha256 31dc66550dec432310324d80ec7890ebcbb4c6dce036df45211b5dbdf32d8b12
+valid    /var/tmp/officina-aarch64/recordings/speed-loss-20261210-1/input-recording.jsonl
+10:49:43Z component source 5ef65debedc8a2c4f32a057573ee50d97712d275, build patch dead594741e6f9f0b27e390fb277f2d4c1a91c47dea47036e894481f6306f3ce, adapter and scripts at 44c4b9b994e2a41c46c1eb84e8e01245d0d6d569
+10:49:43Z board: QNX 8.0.0 2025/07/30-19:17:34EDT RaspberryPi5 aarch64le
+10:49:43Z 0 files on the board: copied if missing or different, then checked there
+10:49:46Z on the target: cruise_control_main sha256 6922b5d0ea3efa2e0013804683d4b46efc4bdc8fe5485fb23b2a50b7e3fc8911, gatewayd sha256 d85f3340ea09ad279d22f028ac9321f8465627d83ef56a0e63ad25e33f23abc8, someipd sha256 dab4ea05a19846e49bd5f686eca2fc277ea02aa96541613a4cb4e339a446b113
+10:49:46Z 1 Zenoh router, on this machine only
+10:49:46Z 2 Zenoh to SOME/IP bridge on the host network, with the laptop's address on the board's network
+10:49:48Z 3 the three programs on the board
+77230132 gatewayd          
+77262901 someipd           
+77279288 ruise_control_main
+10:50:04Z 4 adapter, launched when the component process was about 5.37 s old
+10:50:39Z adapter: exit status 0 (0 complete and valid)
+    capture written: /var/tmp/officina-aarch64/out/replays-pi/speed-loss-pi-3c-output-capture.jsonl (complete)
+10:50:39Z outputs captured: target_speed 81, acceleration_request 81, cancel 3
+10:50:39Z 5 the board's own check that the three programs still run
+10:50:44Z board: exit status 0 (0: the three programs ran to the end)
+    77230132 gatewayd          
+    77262901 someipd           
+    77279288 ruise_control_main
+10:50:44Z stopping
+start_stack_pi: stopped

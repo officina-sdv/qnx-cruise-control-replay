@@ -171,7 +171,7 @@ print(json.dumps({
              "after it starts the component, plus the time the ssh session took to return: the time from the start of "
              "that process to time zero is started_before_zero_ns plus that age, within about one second. The "
              "configuration is what start_stack_pi.sh sets; it was not read back from the running process. The programs "
-             "ran as root from plain files, not from a boot image; read on the board before the start: %s. "
+             "ran from files copied to the board, not from a boot image; read on the board before the start: %s. "
              "Router %s, image %s; bridge image %s, on the laptop's host network; board on the same network, Ethernet."
              % (e["ADAPTER_REVISION"], e["WAIT"], e["AGE"], e["ON_TARGET"], e["ROUTER_IMAGE"], e["ROUTER_ID"],
                 e["BRIDGE_ID"]),
