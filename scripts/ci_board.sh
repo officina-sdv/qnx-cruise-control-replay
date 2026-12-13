@@ -44,7 +44,10 @@ system=$("${SSH[@]}" uname -a 2> /dev/null) || did_not_run "The board does not a
 case "$system" in QNX\ *aarch64*) ;; *) did_not_run "What answers is not QNX on aarch64." ;; esac
 system=$(echo "$system" | awk '{$2 = ""; print}' | tr -s ' ')   # without the board's host name
 echo "  the board answers: $system"
-address=$("${SSH[@]}" "ifconfig cgem0 | sed -n 's/^[[:space:]]*inet \([0-9.]*\) .*/\1/p' | head -1" 2> /dev/null)
+# The board's interface: BOARD_IF, or the one of the board's default route (cable: cgem0; Wi-Fi: bcm0).
+board_if=${BOARD_IF:-$("${SSH[@]}" "route -n get default 2> /dev/null | awk '\$1 == \"interface:\" {print \$2}'" 2> /dev/null)}
+[[ "$board_if" =~ ^[a-z0-9_]+$ ]] || did_not_run "The board has no default route; set BOARD_IF on the lab machine to the board's network interface."
+address=$("${SSH[@]}" "ifconfig $board_if | sed -n 's/^[[:space:]]*inet \([0-9.]*\) .*/\1/p' | head -1" 2> /dev/null)
 interface=$(ip -4 route get "${address:-0.0.0.0}" 2> /dev/null | sed -n 's/.* dev \([^ ]*\).*/\1/p')
 ip -4 route show root 224.0.0.0/4 | grep -q "dev ${interface:-none}\b" ||
   did_not_run "The lab machine has no multicast route on its interface to the board; with root: ip route replace 224.0.0.1/32 dev <that interface>"
