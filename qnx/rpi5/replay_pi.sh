@@ -80,8 +80,11 @@ SYSTEM=$("${SSH[@]}" uname -a) || refuse "no key login to the board (the owner r
 [[ "$SYSTEM" == QNX\ *aarch64* ]] || refuse "the board is not QNX on aarch64"
 # The second word of "uname -a" is the board's host name: a name of the lab, not of the target. It is left out.
 SYSTEM=$(echo "$SYSTEM" | awk '{$2 = ""; print}' | tr -s ' ')
-BOARD_IP=$("${SSH[@]}" "ifconfig cgem0 | sed -n 's/^[[:space:]]*inet \([0-9.]*\) .*/\1/p' | head -1")
-[[ -n "$BOARD_IP" ]] || refuse "the board has no IPv4 address on cgem0"
+# The board's interface: BOARD_IF, or the one of the board's default route (cable: cgem0; Wi-Fi: bcm0).
+BOARD_IF=${BOARD_IF:-$("${SSH[@]}" "route -n get default 2> /dev/null | awk '\$1 == \"interface:\" {print \$2}'")}
+[[ "$BOARD_IF" =~ ^[a-z0-9_]+$ ]] || refuse "the board has no default route; set BOARD_IF to its network interface"
+BOARD_IP=$("${SSH[@]}" "ifconfig $BOARD_IF | sed -n 's/^[[:space:]]*inet \([0-9.]*\) .*/\1/p' | head -1")
+[[ -n "$BOARD_IP" ]] || refuse "the board has no IPv4 address on $BOARD_IF"
 # The owner's sudoers rule allows this one script, nothing else: so the script itself is asked ("status" changes nothing).
 [[ -z "$BOARD_SUDO" ]] || ! "${SSH[@]}" "$BOARD_SUDO $BOARD_DIR/start_stack_pi.sh status" 2>&1 | grep -qiE "password|not allowed|sudo:" || refuse "no root on the board without a password for $BOARD_DIR/start_stack_pi.sh ($BOARD_SUDO); the three programs need root"
 LAN_IP=$(ip -4 route get "$BOARD_IP" | sed -n 's/.* src \([0-9.]*\).*/\1/p')
