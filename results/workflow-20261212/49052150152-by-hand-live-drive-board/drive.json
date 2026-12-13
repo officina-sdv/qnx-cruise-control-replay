@@ -1,0 +1,8 @@
+{
+ "source": "live",
+ "started_utc": "2026-12-13T01:38:47Z",
+ "simulator": "CARLA 0.9.15, off screen",
+ "machine": "the simulation machine of the lab",
+ "complete": true,
+ "tries": "engage-only: try 1 used; speed-loss: try 1 used;"
+}

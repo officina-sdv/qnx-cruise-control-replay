@@ -41,6 +41,8 @@ Nothing else starts it: no pull request does. Why, and the other rules for the l
 | [49026706456](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49026706456) | a push (commit `6859075`, the workflow as it is now: actions named by commit) | Green: pass and pass |
 
 | [49029101267](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49029101267) | hand, with `drive: live` | Green: **two drives made in the simulation during the run**, replayed into QNX on the lab machine: pass and pass; the report says "Drive: live" |
+| [49033766683](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49033766683) | hand, with `board`, on a test branch | Green: QEMU pass and pass, **Raspberry Pi 5 pass and pass** (committed recordings) |
+| [49052150152](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49052150152) | hand, with `drive: live` and `board` | **Red on a correct build**: Raspberry Pi 5 pass and pass; QEMU pass and, on the live fault drive, fail, because the drive left that replay no time to ask ([measured](../results/workflow-20261212/README.md#the-red-run-of-2026-12-13-a-race-not-a-defect)) |
 
 The first four used the committed recordings. The reports of four of them are kept as files in [`results/workflow-20261212`](../results/workflow-20261212/README.md). GitHub keeps the logs and artifacts of a run for a limited time; the pages of the runs stay.
 
@@ -50,7 +52,8 @@ The same four steps were run on one laptop with two drives made in the simulatio
 
 ## What it does not do yet
 
-- **No board.** Stage 3 runs QNX in QEMU. A stage for a Raspberry Pi 5 is not in the workflow.
+- **The board is a stage only when asked for.** "Run workflow" with `board` adds a fifth stage, QNX 8.0 on a Raspberry Pi 5 beside the lab machine; a push never uses it. When the board does not answer, the stage says "did not run" and the run ends incomplete, never green.
+- **A live fault drive is judged by a race.** A correct build can lose it now and then, and the run is then red without a defect (the last row of the table above). The committed fault recording leaves more time, and no run with it has failed on a good build.
 - **A push never starts the simulation.** A push uses the committed recordings; a live drive is asked for by hand ("Run workflow", `drive: live`) and needs the simulation machine to be on. It was done twice, once on `main`.
 - **One lab machine.** When it is off, stage 3 waits and the run does not finish.
 
