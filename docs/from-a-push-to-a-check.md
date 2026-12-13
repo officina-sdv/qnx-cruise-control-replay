@@ -42,6 +42,7 @@ Nothing else starts it: no pull request does. Why, and the other rules for the l
 
 | [49029101267](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49029101267) | hand, with `drive: live` | Green: **two drives made in the simulation during the run**, replayed into QNX on the lab machine: pass and pass; the report says "Drive: live" |
 | [49033766683](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49033766683) | hand, with `board`, on a test branch | Green: QEMU pass and pass, **Raspberry Pi 5 pass and pass** (committed recordings) |
+| [49103044396](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49103044396) | hand, with `board`, on `main` (commit `f430e58`) | Green: QEMU pass and pass, **Raspberry Pi 5 pass and pass** (committed recordings); report PASS |
 | [49052150152](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49052150152) | hand, with `drive: live` and `board` | **Red on a correct build**: Raspberry Pi 5 pass and pass; QEMU pass and, on the live fault drive, fail, because the drive left that replay no time to ask ([measured](../results/workflow-20261212/README.md#the-red-run-of-2026-12-13-a-race-not-a-defect)) |
 
 The first four used the committed recordings. The reports of four of them are kept as files in [`results/workflow-20261212`](../results/workflow-20261212/README.md). GitHub keeps the logs and artifacts of a run for a limited time; the pages of the runs stay.

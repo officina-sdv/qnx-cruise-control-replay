@@ -31,7 +31,7 @@ So this `fail` says that the drive left this replay no time; it says nothing abo
 
 ## What these runs are, and are not
 
-- The run with the board is the only one of these that used the Raspberry Pi 5; a first one, on a test branch, passed on both targets with the committed recordings ([49033766683](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49033766683)).
+- The run with the board is the only one of these that used the Raspberry Pi 5; two others passed on both targets with the committed recordings: a first one on a test branch ([49033766683](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49033766683)) and a later one on `main` ([49103044396](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49103044396)).
 - The first three replayed the **committed recordings** (`recordings/`); no simulation ran. In the fourth the stage "The drive" ran on a machine that has the simulation and made two new drives; those recordings are in the run's artifact `drive` on GitHub, not here. A whole run with live drives whose files are all kept, started by command, is in [`../live-20261212/`](../live-20261212/README.md).
 - The QNX stage ran on our second laptop, in QEMU; the other stages on machines of GitHub. The bridge image there was built by `make setup` from [`bridge/Dockerfile`](../../bridge/Dockerfile).
 - The result files hold the limits they were judged with (`criteria/judged*.json`, acceleration request 0.35).

@@ -82,6 +82,6 @@ The component publishes about every 51 ms on the board, as in QEMU (median 51.03
 - During the replays the bridge warned several times that service discovery messages of the board were lost; the captures of this folder were complete all the same.
 - The defect run (the component broken on purpose) was not made on the board.
 - The replay is open loop on the board too: the component gets the recorded inputs; it does not drive the vehicle. This is not a real-time or a safety proof.
-- The board also ran as a stage of the workflow, in two runs started by hand: [`../workflow-20261212/`](../workflow-20261212/README.md).
+- The board also ran as a stage of the workflow, in three runs started by hand: [`../workflow-20261212/`](../workflow-20261212/README.md) keeps the report of one and names another; the third, [run 49103044396](https://github.com/officina-sdv/qnx-cruise-control-replay/actions/runs/49103044396) on `main`, was green on both targets.
 
 Checksums: `sha256sum -c SHA256SUMS` in this folder.

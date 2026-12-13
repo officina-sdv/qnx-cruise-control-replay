@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# DRAFT, NOT RUN AS A WHOLE (2026-12-12). Steps 1, 2 and 4 (router, bridge, adapter) were never
-# executed; step 0 (deploy and checksums) and step 3 (start, status, logs, stop on the board)
-# were executed by hand with the same commands.
-#
 # One replay of an input recording into the QNX aarch64 build of the cruise control, running on
 # the Raspberry Pi 5, through the target adapter, with the outputs captured. Variant of
 # qnx/qemu/replay_qnx.sh: instead of booting QEMU it starts the stack on the board over ssh.
@@ -101,6 +97,9 @@ ip -4 route show root 224.0.0.0/4 | grep -q "dev $LAN_IF\b" || refuse "no multic
 REVISION=$(awk '$1=="source"{print $3}' "$(ls -t "$STAGE"/manifest-qnx-aarch64-*.txt | head -1)")
 [[ -n "$REVISION" ]] || refuse "no source revision in the build manifest in $STAGE"
 PATCH_SHA=$(sha256sum "$root/qnx/cruise-control-build.patch" | cut -d' ' -f1)
+# A second patch that the build held, such as a deliberate defect: stage.sh wrote it into the manifest.
+EXTRA_SHA=$(awk '$1=="extra-patch"{print $2}' "$(ls -t "$STAGE"/manifest-qnx-aarch64-*.txt | head -1)")
+[[ -z "$EXTRA_SHA" ]] || say "extra patch in the build: $(awk '$1=="extra-patch"{print $3}' "$(ls -t "$STAGE"/manifest-qnx-aarch64-*.txt | head -1)"), sha256 $EXTRA_SHA"
 ADAPTER_REVISION=$(git -C "$root" rev-parse HEAD)
 say "component source $REVISION, build patch $PATCH_SHA, adapter and scripts at $ADAPTER_REVISION"
 # No address of the home network is written to the step log or to the run information: both may be published.
@@ -149,7 +148,7 @@ grep -q '^start_stack: launched' "$P-board-start.out" && [[ "$started" == 0 ]] |
 
 W="$STAGE/officina"
 AGE=$(echo "$(date +%s.%N) $SEEN" | LC_ALL=C awk '{printf "%.2f", $1 - $2 + 5}')
-ON_TARGET="$ON_TARGET" RUN_ID="$RUN_ID" REVISION="$REVISION" PATCH_SHA="$PATCH_SHA" TOOLCHAIN="$TOOLCHAIN" SYSTEM="$SYSTEM" WAIT="$WAIT" AGE="$AGE" \
+ON_TARGET="$ON_TARGET" RUN_ID="$RUN_ID" REVISION="$REVISION" PATCH_SHA="$PATCH_SHA" EXTRA_SHA="$EXTRA_SHA" TOOLCHAIN="$TOOLCHAIN" SYSTEM="$SYSTEM" WAIT="$WAIT" AGE="$AGE" \
 ADAPTER_REVISION="$ADAPTER_REVISION" ROUTER_IMAGE="$ROUTER_IMAGE" \
 ROUTER_ID="$(docker inspect -f '{{.Image}}' "$ROUTER")" BRIDGE_ID="$(docker inspect -f '{{.Image}}' "$BRIDGE")" \
 CC="$(sha256sum "$W/cruise_control_main" | cut -d' ' -f1)" GW="$(sha256sum "$W/gatewayd" | cut -d' ' -f1)" SD="$(sha256sum "$W/someipd" | cut -d' ' -f1)" \
@@ -158,7 +157,7 @@ import json, os
 e = os.environ
 print(json.dumps({
     "run_id": e["RUN_ID"], "role": "candidate", "synthetic": False,
-    "build": {"component": "cruise_control_main", "source_revision": e["REVISION"], "patches": [e["PATCH_SHA"]],
+    "build": {"component": "cruise_control_main", "source_revision": e["REVISION"], "patches": [e["PATCH_SHA"]] + ([e["EXTRA_SHA"]] if e["EXTRA_SHA"] else []),
               "toolchain": e["TOOLCHAIN"],
               "binaries": [{"name": "cruise_control_main", "sha256": e["CC"]}, {"name": "gatewayd", "sha256": e["GW"]},
                            {"name": "someipd", "sha256": e["SD"]}]},
