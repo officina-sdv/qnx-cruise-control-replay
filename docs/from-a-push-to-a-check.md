@@ -8,12 +8,19 @@ The same check that you can run by hand with `make` also runs by itself when the
 
 The workflow is [`.github/workflows/end-to-end.yml`](../.github/workflows/end-to-end.yml). Each stage is one script that you can also run yourself.
 
-| Stage | Where it runs | What it does | Script | What it keeps |
-|---|---|---|---|---|
-| 1. Recorded evidence | A machine of GitHub | Compares the recorded QNX runs with the Linux references again and runs the tests of the tools. Needs no QNX | `make verify`, `make test` | — |
-| 2. The drive | A machine of GitHub; or, for a live drive, a machine that has the simulation | Provides two drives, each with its Linux reference: the committed recordings, or two drives made in the simulation at that moment | `scripts/ci_simulate.sh` | The artifact `drive`; its `drive.json` says `recorded` or `live` |
-| 3. QNX 8.0 in QEMU | A lab machine with a QNX licence | Builds the component for QNX 8.0, boots QNX in QEMU, replays both drives into it and compares the outputs with the Linux references | `scripts/ci_qnx.sh` | The artifact `qnx-run-…`: captures, results, a page for each replay, `target.json` |
-| 4. Report of the run | A machine of GitHub | Gathers what the stages kept into one page and one line for the whole run | `scripts/ci_report.sh` | The artifact `report-…`: `report.html`, `summary.md` |
+| Stage | Where it runs | What it does | Script |
+|---|---|---|---|
+| 1. Recorded evidence | A machine of GitHub | Compares the recorded QNX runs with the Linux references again and runs the tests of the tools. Needs no QNX | `make verify`, `make test` |
+| 2. The drive | A machine of GitHub; or, for a live drive, a machine that has the simulation | Provides two drives, each with its Linux reference: the committed recordings, or two drives made in the simulation at that moment | `scripts/ci_simulate.sh` |
+| 3. QNX 8.0 in QEMU | A lab machine with a QNX licence | Builds the component for QNX 8.0, boots QNX in QEMU, replays both drives into it and compares the outputs with the Linux references | `scripts/ci_qnx.sh` |
+| 4. Report of the run | A machine of GitHub | Gathers what the stages kept into one page and one line for the whole run | `scripts/ci_report.sh` |
+
+What each stage keeps:
+
+- **1. Recorded evidence:** nothing.
+- **2. The drive:** the artifact `drive`; its `drive.json` says `recorded` or `live`.
+- **3. QNX 8.0 in QEMU:** the artifact `qnx-run-…`: captures, results, a page for each replay, `target.json`.
+- **4. Report of the run:** the artifact `report-…`: `report.html`, `summary.md`.
 
 The run is green only when every expected stage ran and every result is `pass`. A `fail`, an `invalid` or a missing stage makes it red, and the report says which.
 

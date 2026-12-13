@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
-# From a push to a verdict. Four jobs:
+# From a push to a verdict. Five jobs:
 #   recorded-evidence  on GitHub's own machine, no QNX: the recorded QNX runs are compared again, the tools' tests run
 #   drive              where the drive comes from: the committed recordings, or two live drives in the
 #                      simulation on the simulation machine (manual start with drive = live)
 #   qnx-in-qemu        on the lab machine (a self-hosted runner): the component is built for QNX 8.0, booted in QEMU,
 #                      fed the drives, and compared with the Linux reference
+#   qnx-on-board       only when asked for (manual start with board = true), on the lab machine: the same drives
+#                      replayed into the component on a Raspberry Pi 5 that runs QNX 8.0; when the board does
+#                      not answer, the stage says "did not run" and the report shows the run as incomplete
 #   report             one page for the whole run
 # It starts on a push to main or by hand ("Run workflow"). It never starts on a pull request: the lab machine runs
 # only what someone with write access put there (see SECURITY.md).
@@ -22,6 +25,10 @@ on:
         default: recorded
       defect:
         description: "Break the component on purpose: the run must end red"
+        type: boolean
+        default: false
+      board:
+        description: "Also replay on the Raspberry Pi 5 (the board must be on, beside the lab machine)"
         type: boolean
         default: false
 
@@ -96,9 +103,39 @@ jobs:
           path: out/ci/
           if-no-files-found: warn
 
+  qnx-on-board:
+    name: QNX 8.0 on the Raspberry Pi 5 (lab machine)
+    # After the QEMU stage, whatever its result: the lab machine and the board take one replay at a time.
+    needs: [drive, qnx-in-qemu]
+    if: always() && needs.drive.result == 'success' && inputs.board
+    runs-on: [self-hosted, qnx-lab]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+          clean: false        # keeps out/ (the Python environment) between runs
+      - name: Take the drive of this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with:
+          name: drive
+          path: out/drive
+      - name: Build for QNX 8.0 on aarch64, replay on the board, compare
+        env:
+          DEFECT: ${{ inputs.defect && '1' || '' }}
+          DRIVE_DIR: out/drive
+        run: scripts/ci_board.sh
+      - name: Keep the captures, the results and the pages
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        with:
+          name: rpi5-run-${{ github.run_id }}
+          path: out/ci-board/
+          if-no-files-found: warn
+
   report:
     name: Report of the run
-    needs: [drive, qnx-in-qemu]
+    needs: [drive, qnx-in-qemu, qnx-on-board]
     if: always() && needs.drive.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -112,7 +149,7 @@ jobs:
           path: out/artifacts
       - name: One page for the whole run
         env:
-          EXPECTED_TARGETS: qemu
+          EXPECTED_TARGETS: ${{ inputs.board && 'qemu,rpi5' || 'qemu' }}
         run: scripts/ci_report.sh out/artifacts
       - name: Keep the report
         if: always()

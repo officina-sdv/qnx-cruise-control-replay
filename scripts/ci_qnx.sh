@@ -36,7 +36,7 @@ fi
 
 if [ -n "${DRIVE_DIR:-}" ]; then
   head1 "The drive of this run"
-  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("source: %s" % d["source"])' "$DRIVE_DIR/drive.json" || { echo "no drive.json in the drive folder"; exit 2; }
+  python3 -B -c 'import json,sys; d=json.load(open(sys.argv[1])); print("source: %s" % d["source"])' "$DRIVE_DIR/drive.json" || { echo "no drive.json in the drive folder"; exit 2; }
 fi
 head1 "4. Replay into QNX 8.0 in QEMU and compare with the Linux reference"
 STAMP="$stamp" scripts/replay_and_compare.sh > "$ci/replay.log.raw" 2>&1; status=$?
@@ -44,7 +44,7 @@ clean < "$ci/replay.log.raw" > "$ci/replay.log"; rm -f "$ci/replay.log.raw"
 grep -E "outputs captured|^pass|^fail|^invalid|^no result|met  |not met|Summary|engage-only:|speed-loss:|did not end" "$ci/replay.log"
 
 # What is kept: captures, results, step logs without private paths, one page for each run.
-verdict() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$1" 2> /dev/null || echo "no result"; }
+verdict() { python3 -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$1" 2> /dev/null || echo "no result"; }
 {
   echo "## QNX 8.0 in QEMU against the Linux reference"
   [ -n "${DEFECT:-}" ] && echo && echo "**The component was broken on purpose for this run** (\`$defect\`). A red run is the expected outcome."
@@ -58,7 +58,7 @@ for pair in "engage-only:$ENGAGE:Cruise control engaged" "speed-loss:$LOSS:Speed
   [ -e "out/replays/$name-steps.log" ] && clean < "out/replays/$name-steps.log" > "$ci/$name-steps.log"
   counts=$(grep -h "outputs captured" "$ci/$name-steps.log" 2> /dev/null | sed 's/.*outputs captured: //' | tail -1)
   if [ -e "$capture" ] && [ -e "$result" ]; then
-    python3 view/make_view.py "$ci/pages/$name.html" --recording "$folder/input-recording.jsonl" \
+    python3 -B view/make_view.py "$ci/pages/$name.html" --recording "$folder/input-recording.jsonl" \
       --reference "$folder/linux-reference.output-capture.jsonl" --candidate "$capture" --result "$result" > /dev/null 2>&1
     echo "| $title | **$(verdict "$result")** | ${counts:-none} |" >> "$summary"
   else
@@ -70,7 +70,7 @@ done
   echo; echo "Component source: \`$(head -1 "$ci/build-manifest.txt" 2> /dev/null | awk '{print $3}')\`. The captures, the results and a page for each run are in the artifact of this run."
 } >> "$summary"
 # Which target this folder is of, for the report of the run.
-python3 - "$ci" <<'TARGET'
+python3 -B - "$ci" <<'TARGET'
 import glob, json, sys
 ci = sys.argv[1]; system = ""
 for log in sorted(glob.glob(ci + "/*-steps.log")):

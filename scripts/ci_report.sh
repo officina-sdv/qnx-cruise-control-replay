@@ -38,7 +38,7 @@ fi
 [ -n "${GITHUB_SHA:-}" ] && args+=(--commit "$GITHUB_SHA")
 
 head1 "The report of the run"
-python3 view/make_report.py "$report/report.html" --summary "$report/summary.md" \
+python3 -B view/make_report.py "$report/report.html" --summary "$report/summary.md" \
   --expected "${EXPECTED_TARGETS:-qemu}" "${args[@]}" > "$report/report.log.raw" 2>&1; status=$?
 clean < "$report/report.log.raw" | head -n 40; rm -f "$report/report.log.raw"
 if [ -e "$report/summary.md" ]; then

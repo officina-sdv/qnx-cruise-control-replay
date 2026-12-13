@@ -2,6 +2,7 @@
 # One entry point. "make" alone prints this list.
 QNX_FILES ?= $(HOME)/Downloads
 export QNX_FILES
+export PYTHONDONTWRITEBYTECODE=1   # the tools and their tests write no __pycache__ into the folders
 
 .DEFAULT_GOAL := help
 .PHONY: help check verify test pages setup build replay fail-demo clean

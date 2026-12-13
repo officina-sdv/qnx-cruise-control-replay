@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Shared by the scripts of this folder.
+export PYTHONDONTWRITEBYTECODE=1   # no __pycache__ in the folders, also from the Python that the tools and tests start
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 2
 if [ -t 1 ]; then G=$'\e[32m'; R=$'\e[31m'; Y=$'\e[33m'; B=$'\e[1m'; N=$'\e[0m'; else G=; R=; Y=; B=; N=; fi
@@ -15,7 +16,7 @@ ENGAGE="${DRIVE_DIR:+$DRIVE_DIR/engage-only}"; ENGAGE="${ENGAGE:-recordings/enga
 LOSS="${DRIVE_DIR:+$DRIVE_DIR/speed-loss}"; LOSS="${LOSS:-recordings/speed-loss-20261210-1}"
 # compare <reference folder> <candidate capture> <criteria file> <result file>: prints the comparator's lines, returns its status
 compare() {
-  python3 comparator/compare.py --reference "$1/linux-reference.output-capture.jsonl" --candidate "$2" \
+  python3 -B comparator/compare.py --reference "$1/linux-reference.output-capture.jsonl" --candidate "$2" \
     --criteria "$CRIT/$3" --recording "$1/input-recording.jsonl" --result "$4"
 }
 # What to do after a verdict "invalid" of an own replay.

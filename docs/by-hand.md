@@ -94,7 +94,13 @@ qnx/qemu/replay_qnx.sh speed-loss-1  recordings/speed-loss-20261210-1/input-reco
 
 The arguments are a name for the files, the recording, and a run identifier of your choice that goes into the capture. In the second recording the speed signal is withheld for three seconds.
 
-Each builds the QNX image, starts the Zenoh router, the bridge and the QNX guest, waits until the three programs run in the guest, replays the recording, and stops everything it started. About three minutes each; the first one after a build takes about six, because it builds the image, and prints nothing for minutes at step 3. `QNX_FILES` of step 1 must be set in this shell. Expected near the end of `out/replays/engage-only-1-steps.log`, each line after a time of day, with the adapter's own lines between them and `stopping` as the last line:
+Each replay:
+
+- builds the QNX image, starts the Zenoh router, the bridge and the QNX guest, waits until the three programs run in the guest, replays the recording, and stops everything it started;
+- takes about three minutes; the first one after a build takes about six, because it builds the image, and prints nothing for minutes at step 3;
+- needs `QNX_FILES` of step 1 set in this shell.
+
+Expected near the end of `out/replays/engage-only-1-steps.log`, each line after a time of day, with the adapter's own lines between them and `stopping` as the last line:
 
 ```
 adapter: exit status 0 (0 complete and valid)
@@ -104,7 +110,19 @@ guest: exit status 0 (0: the three programs ran to the end); log …
 
 The counts differ by a few from run to run. The captures are `out/replays/engage-only-1-output-capture.jsonl` and `out/replays/speed-loss-1-output-capture.jsonl`. The recording is validated and the guest's console is read with the system `python3`; only the adapter uses the environment of step 4.
 
-The script refuses to start when port 7447 is in use, when containers named `replay-zenoh-router` or `bridge-e2e` exist, when a QNX guest already runs, or when files of that name are there already. **A name is used once.** A replay that is refused before it starts anything keeps the name free; after a replay that started and failed, remove `out/replays/<name>-*` or take another name. It ends with status 1 when no output was captured.
+The script refuses to start when:
+
+- port 7447 is in use;
+- containers named `replay-zenoh-router` or `bridge-e2e` exist;
+- a QNX guest already runs;
+- files of that name are there already.
+
+**A name is used once.**
+
+- A replay that is refused before it starts anything keeps the name free.
+- After a replay that started and failed, remove `out/replays/<name>-*` or take another name.
+
+It ends with status 1 when no output was captured.
 
 Variables the script reads, all optional:
 
@@ -134,7 +152,15 @@ python3 comparator/compare.py --reference $S/linux-reference.output-capture.json
     --recording $S/input-recording.jsonl --result out/result-speed-loss.json; echo "status $?"
 ```
 
-Expected, twice: a line `pass` with the result file, one line for each of the three signals with `met` and `unmatched 0 and 0` (in the first, `cancel` has `compared 0 and 0`: there is none to compare), then `status 0`. In the second, `cancel` is compared too (3 reference samples); the QNX build asks for the cancel about 1.1 s after the last speed value. A result file is never written over: give a new name, or the answer is "no result", status 3.
+Expected, twice:
+
+- a line `pass` with the result file;
+- one line for each of the three signals with `met` and `unmatched 0 and 0` (in the first, `cancel` has `compared 0 and 0`: there is none to compare);
+- then `status 0`.
+
+In the second, `cancel` is compared too (3 reference samples); the QNX build asks for the cancel about 1.1 s after the last speed value.
+
+A result file is never written over: give a new name, or the answer is "no result", status 3.
 
 | Status | Meaning |
 |---|---|

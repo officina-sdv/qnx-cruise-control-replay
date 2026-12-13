@@ -35,8 +35,8 @@ else
 fi
 head1 "The drive folder"
 for name in engage-only speed-loss; do
-  python3 interfaces/public/tools/validate.py "$out/$name/input-recording.jsonl" "$out/$name/linux-reference.output-capture.jsonl" | clean || status=1
-  python3 tools/manifest.py check "$out/$name/MANIFEST.json" > /dev/null || { echo "the manifest of $name does not check"; status=1; }
+  python3 -B interfaces/public/tools/validate.py "$out/$name/input-recording.jsonl" "$out/$name/linux-reference.output-capture.jsonl" | clean || status=1
+  python3 -B tools/manifest.py check "$out/$name/MANIFEST.json" > /dev/null || { echo "the manifest of $name does not check"; status=1; }
 done
-python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("source: %s" % d["source"])' "$out/drive.json" || status=1
+python3 -B -c 'import json,sys; d=json.load(open(sys.argv[1])); print("source: %s" % d["source"])' "$out/drive.json" || status=1
 exit $status

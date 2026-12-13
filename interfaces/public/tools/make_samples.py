@@ -2,15 +2,21 @@
 """Write the sample files of the recording, capture and comparison formats.
 
 The samples are hand-made examples. They are not results of a real run, and
-their criteria are not proposed values. Run this script after changing it:
+their criteria are not proposed values. Run this script after changing it.
 
-    python3 tools/make_samples.py
+Usage: python3 tools/make_samples.py [-h | --help]
 
-It rewrites every file in samples/ except README.md.
+It rewrites every file in samples/ except README.md. With -h or --help it
+prints this text and writes nothing.
 """
 import hashlib
 import json
 import pathlib
+import sys
+
+if any(a in ("-h", "--help") for a in sys.argv[1:]):
+    print(__doc__.strip())
+    sys.exit(0)
 
 SAMPLES = pathlib.Path(__file__).resolve().parent.parent / "samples"
 MS = 1_000_000  # nanoseconds in a millisecond

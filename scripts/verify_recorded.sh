@@ -9,7 +9,7 @@ NOMINAL=recordings/nominal-20261210-1; bad=0
 printf '\n%s%-58s %-9s %-9s%s\n' "$B" "Recorded run on QNX 8.0 in QEMU" "expected" "now" "$N"
 row() {  # label, expected status, reference folder, candidate, criteria [, recording]
   local status
-  python3 comparator/compare.py --reference "$3/linux-reference.output-capture.jsonl" --candidate "$C/$4" --criteria "$C/$5" \
+  python3 -B comparator/compare.py --reference "$3/linux-reference.output-capture.jsonl" --candidate "$C/$4" --criteria "$C/$5" \
     --recording "${6:-$3/input-recording.jsonl}" --result "$tmp/$RANDOM$RANDOM.json" > /dev/null 2>&1; status=$?
   if [ "$status" = "$2" ]; then mark="${G}as expected${N}"; else mark="${R}DIFFERENT${N}"; bad=1; fi
   printf '%-58s %-9s %-9s %s\n' "$1" "$(verdict_word "$2")" "$(verdict_word $status)" "$mark"

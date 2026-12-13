@@ -6,7 +6,7 @@ case "${1:-}" in -h|--help) sed -n '3,${/^#/!q;/SPDX-License/d;s/^# \{0,1\}//;p}
 mkdir -p out/pages; NOMINAL=recordings/nominal-20261210-1
 page() {  # file name, recording folder, candidate, result
   rm -f "out/pages/$1.html"
-  python3 view/make_view.py "out/pages/$1.html" --recording "$2/input-recording.jsonl" --reference "$2/linux-reference.output-capture.jsonl" \
+  python3 -B view/make_view.py "out/pages/$1.html" --recording "$2/input-recording.jsonl" --reference "$2/linux-reference.output-capture.jsonl" \
     --candidate "$C/$3" --result "$C/$4" > /dev/null 2>&1
   printf '  %-34s file://%s/out/pages/%s.html\n' "$5" "$root" "$1"
 }

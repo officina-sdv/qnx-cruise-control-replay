@@ -14,8 +14,8 @@ head1 "1. Tools on this machine"
 for tool in git python3 patch file openssl ip sha256sum; do
   have "$tool" && ok "$tool" || miss "$tool" "sudo apt install git python3 patch file openssl iproute2 coreutils"
 done
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2> /dev/null && ok "Python 3.10 or later" || miss "Python 3.10 or later" "install a newer python3"
-python3 -c 'import ensurepip' 2> /dev/null && ok "Python can make virtual environments" || miss "python3-venv" "sudo apt install python3-venv"
+python3 -B -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2> /dev/null && ok "Python 3.10 or later" || miss "Python 3.10 or later" "install a newer python3"
+python3 -B -c 'import ensurepip' 2> /dev/null && ok "Python can make virtual environments" || miss "python3-venv" "sudo apt install python3-venv"
 have qemu-system-x86_64 && ok "QEMU ($(qemu-system-x86_64 --version | head -1))" || miss "qemu-system-x86_64" "sudo apt install qemu-system-x86"
 if [ -w /dev/kvm ]; then ok "KVM (/dev/kvm is writable)"; else note "KVM is not usable by you; the QNX guest will be slow and timing may fail" "sudo usermod -aG kvm \$USER, then log out and in"; fi
 have bazelisk && ok "Bazelisk" || miss "bazelisk" "see docs/getting-started.md, step 1 (one download into ~/.local/bin)"
