@@ -58,11 +58,13 @@ class FakeBus:
         self.scheduled = []  # (time, key, payload bytes)
         self.fail_after = None
         self.clock = None
+        self.collecting = []  # was the garbage collector on at each publish
 
     def publish(self, key, text):
         if self.fail_after is not None and len(self.published) >= self.fail_after:
             raise OSError("bus refused the message")
         self.published.append((self.clock.now, key, text))
+        self.collecting.append(__import__("gc").isenabled())
         self.clock.now += self.clock.step_ns
 
     def subscribe(self, key, callback):
@@ -237,6 +239,183 @@ class WellFormedText(unittest.TestCase):
         value, raw = rc.parse_bus_text(b"\xff1.0", "number")
         self.assertIsNone(value)
         self.assertEqual(raw, "�1.0")
+
+
+
+class TickClock:
+    """A clock that moves only when the wait sleeps, or by a fixed step each time it is read."""
+
+    def __init__(self, read_step_ns=1000, oversleep_ns=0):
+        self.now = 5 * S
+        self.read_step_ns = read_step_ns
+        self.oversleep_ns = oversleep_ns
+        self.sleeps = []  # (time the sleep began, seconds asked for)
+
+    def monotonic_ns(self):
+        self.now += self.read_step_ns
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps.append((self.now, seconds))
+        self.now += int(round(seconds * 1e9)) + self.oversleep_ns
+
+
+class AwakeWait(unittest.TestCase):
+    """The wait used with real-time scheduling: sleep to a guard before the time, then stay awake."""
+
+    def test_it_never_returns_early(self):
+        for oversleep in (0, 400_000, 3 * MS):
+            clock = TickClock(oversleep_ns=oversleep)
+            wait = rc.awake_wait(clock.monotonic_ns, clock.sleep, guard_ns=1500_000, awake_budget_ns=20 * MS)
+            due = clock.now + 37 * MS
+            wait(due)
+            self.assertGreaterEqual(clock.now, due)
+
+    def test_it_sleeps_only_to_the_guard_and_is_awake_for_the_rest(self):
+        clock = TickClock()
+        wait = rc.awake_wait(clock.monotonic_ns, clock.sleep, guard_ns=1500_000, awake_budget_ns=20 * MS)
+        due = clock.now + 10 * MS
+        wait(due)
+        self.assertEqual(len(clock.sleeps), 1)
+        began, seconds = clock.sleeps[0]
+        self.assertLessEqual(began + int(round(seconds * 1e9)), due - 1500_000 + 2000)  # the sleep ends at the guard
+        self.assertLess(clock.now - due, 5000)  # awake: it returns within a few clock readings of the time
+
+    def test_a_time_inside_the_guard_is_waited_for_awake_without_a_sleep(self):
+        clock = TickClock()
+        wait = rc.awake_wait(clock.monotonic_ns, clock.sleep, guard_ns=1500_000, awake_budget_ns=20 * MS)
+        wait(clock.now + 1 * MS)
+        self.assertEqual(clock.sleeps, [])
+
+    def test_a_time_already_past_returns_at_once(self):
+        clock = TickClock()
+        wait = rc.awake_wait(clock.monotonic_ns, clock.sleep, guard_ns=1500_000, awake_budget_ns=20 * MS)
+        wait(clock.now - 1 * MS)
+        self.assertEqual(clock.sleeps, [])
+
+    def test_it_is_never_awake_longer_than_the_budget_without_a_sleep(self):
+        # Many times closer together than the guard: without the budget the program would never sleep,
+        # and a real-time thread that never sleeps is stopped by the system.
+        clock = TickClock()
+        wait = rc.awake_wait(clock.monotonic_ns, clock.sleep, guard_ns=1500_000, awake_budget_ns=20 * MS)
+        start = clock.now
+        for i in range(1, 101):
+            wait(start + i * MS)  # 100 ms of times 1 ms apart
+            self.assertGreaterEqual(clock.now, start + i * MS)
+        self.assertGreaterEqual(len(clock.sleeps), 4)
+        last = start
+        for began, _ in clock.sleeps:
+            self.assertLessEqual(began - last, 21 * MS)
+            last = began
+
+
+class RealTime(unittest.TestCase):
+    """Real-time scheduling is asked for, never assumed; what was granted is said."""
+
+    def machine(self, own_right, rtkit, threads=(11, 12, 13)):
+        calls = {"own": [], "rtkit": [], "limit": 0}
+
+        def set_policy(tid):
+            calls["own"].append(tid)
+            if not own_right:
+                raise PermissionError("not permitted")
+
+        def ask_rtkit(tid):
+            calls["rtkit"].append(tid)
+            return None if rtkit else "RealtimeKit refused"
+
+        def set_limit():
+            calls["limit"] += 1
+
+        return calls, dict(thread_ids=lambda: list(threads), set_policy=set_policy, ask_rtkit=ask_rtkit, set_limit=set_limit)
+
+    def test_with_its_own_right_every_thread_is_made_real_time_without_realtimekit(self):
+        calls, machine = self.machine(own_right=True, rtkit=False)
+        granted, said = rc.make_realtime(**machine)
+        self.assertTrue(granted)
+        self.assertEqual(calls["own"], [11, 12, 13])
+        self.assertEqual(calls["rtkit"], [])
+        self.assertIn("3 of 3", said)
+
+    def test_without_the_right_realtimekit_is_asked_for_every_thread(self):
+        calls, machine = self.machine(own_right=False, rtkit=True)
+        granted, said = rc.make_realtime(**machine)
+        self.assertTrue(granted)
+        self.assertEqual(calls["rtkit"], [11, 12, 13])
+        self.assertEqual(calls["limit"], 1)  # RealtimeKit refuses a process without the running-time limit
+        self.assertIn("RealtimeKit", said)
+
+    def test_refused_everywhere_it_says_so_and_does_not_fail(self):
+        calls, machine = self.machine(own_right=False, rtkit=False)
+        granted, said = rc.make_realtime(**machine)
+        self.assertFalse(granted)
+        self.assertIn("RealtimeKit refused", said)
+
+    def test_granted_means_every_thread_not_some(self):
+        # A thread left at normal priority can hold the interpreter lock while a busy machine keeps it
+        # off the processor: the publishing thread then waits for it, real time or not.
+        calls, machine = self.machine(own_right=False, rtkit=True)
+        machine["ask_rtkit"] = lambda tid: None if tid != 12 else "limit of real-time threads reached"
+        granted, said = rc.make_realtime(**machine)
+        self.assertFalse(granted)
+        self.assertIn("2 of 3", said)
+
+    def test_an_unexpected_error_is_a_refusal_not_a_crash(self):
+        calls, machine = self.machine(own_right=False, rtkit=True)
+
+        def broken():
+            raise OSError("no /proc")
+        machine["thread_ids"] = broken
+        granted, said = rc.make_realtime(**machine)
+        self.assertFalse(granted)
+        self.assertIn("no /proc", said)
+
+
+class ReplayPreparation(unittest.TestCase):
+    def test_prepare_runs_after_the_subscriptions_and_before_the_wait(self):
+        seen = {}
+        bus = FakeBus()
+        clock = FakeClock(bus)
+        bus.clock = clock
+
+        def prepare():
+            seen["subscribed"] = list(bus.subscribed)
+            seen["published"] = len(bus.published)
+            seen["at"] = clock.now
+
+        with tempfile.TemporaryDirectory() as tmp:
+            result = rc.replay_and_capture(VALID, pathlib.Path(tmp) / "c.jsonl", bus, RUN_INFO, ready_wait_ns=2 * S,
+                                           tail_ns=500 * MS, clock=clock.monotonic_ns, sleep_until=clock.sleep_until,
+                                           prepare=prepare)
+        self.assertEqual(sorted(seen["subscribed"]), sorted(rc.OUTPUT_KEYS.values()))
+        self.assertEqual(seen["published"], 0)
+        self.assertEqual(seen["at"], result.launch_ns)  # the wait for the component starts after it
+
+    def test_the_collector_is_on_again_after_a_replay(self):
+        import gc
+        self.assertTrue(gc.isenabled())
+        _, bus, _, _ = run()
+        self.assertTrue(bus.collecting and not any(bus.collecting))  # off while the samples go out
+        self.assertTrue(gc.isenabled())
+        run(fail_after=3)
+        self.assertTrue(gc.isenabled())
+
+    def test_the_wait_follows_what_was_granted(self):
+        scheduling = rc.Scheduling()
+        clock = TickClock()
+        scheduling.realtime = False
+        self.assertEqual(scheduling.sleep_until(clock.monotonic_ns).__qualname__.split(".")[0], "plain_wait")
+        scheduling.realtime = True
+        self.assertEqual(scheduling.sleep_until(clock.monotonic_ns).__qualname__.split(".")[0], "awake_wait")
+
+    def test_a_thread_that_ended_is_not_a_refusal(self):
+        def set_policy(tid):
+            if tid == 12:
+                raise ProcessLookupError()
+        granted, said = rc.make_realtime(thread_ids=lambda: [11, 12, 13], set_policy=set_policy,
+                                         ask_rtkit=lambda tid: "must not be asked", set_limit=lambda: None)
+        self.assertTrue(granted)
+        self.assertIn("2 of 2", said)
 
 
 if __name__ == "__main__":

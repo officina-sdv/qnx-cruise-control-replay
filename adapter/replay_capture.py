@@ -12,14 +12,28 @@ configuration and target (section 4.5). The tool adds the rest.
 
 Exit status: 0 when the capture is complete and valid, 1 when the recording was refused
 or the capture is not complete or not valid, 2 when the command line is wrong.
+
+Timing. A sample must leave within a small part of a millisecond of its time, also when the machine is
+busy. A normal program cannot promise that: the system wakes it when it finds time. So the program asks
+for real-time scheduling for all its threads, with its own right when the machine gives one (a limit of
+real-time priority, or the capability), otherwise from RealtimeKit, the system service that desktop
+Linux uses for audio. It locks its memory and stops the garbage collector while it replays. It prints
+what it was granted on the line "scheduling:". When real time is refused the replay still runs; the
+largest lateness is measured and reported in every case (RP-6), so a late replay is never hidden.
 """
 import argparse
+import ctypes
 import datetime
+import gc
 import hashlib
 import json
 import math
+import os
 import pathlib
 import re
+import resource
+import signal
+import subprocess
 import sys
 import threading
 import time
@@ -44,6 +58,17 @@ OUTPUT_KEYS = {
 }
 OUTPUT_KINDS = {"target_speed": "number", "acceleration_request": "number", "cancel": "boolean"}
 RUN_INFO_MEMBERS = ("run_id", "role", "synthetic", "build", "configuration", "target")
+
+# Real-time scheduling (see "Timing" above).
+RT_PRIORITY = 20              # the highest priority RealtimeKit gives by default; above every normal program
+RT_RUNNING_LIMIT_US = 200_000  # RLIMIT_RTTIME: RealtimeKit refuses a process without it, and allows at most this
+RT_RUNNING_WARN_US = 100_000   # the soft limit: the system warns here (SIGXCPU) and the program gives real time back;
+                               # at the hard limit it would be killed without a word
+SWITCH_INTERVAL_S = 0.0001    # how long a thread keeps the interpreter lock when another waits: the thread that stamps
+                              # an output must not wait for the publishing thread to finish staying awake
+GUARD_NS = 1_500_000          # awake for the last 1.5 ms before a sample: waking from a deep sleep state of the
+                              # processor took up to 1 ms on the lab machine (measured 2026-12-14)
+AWAKE_BUDGET_NS = 20_000_000  # longest time awake without a sleep; far below RT_RUNNING_LIMIT_US
 
 # A JSON number (RFC 8259): optional minus, int, optional fraction, optional exponent.
 JSON_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\Z")
@@ -72,6 +97,165 @@ def parse_bus_text(payload, kind):
         if not math.isfinite(value):
             return None, raw
     return value, raw
+
+
+def plain_wait(clock):
+    """Wait for a monotonic time with the system's sleep. For a program without real-time scheduling."""
+    def sleep_until(t_ns):
+        while True:
+            left = t_ns - clock()
+            if left <= 0:
+                return
+            time.sleep(min(left, 50_000_000) / 1e9 if left > 2_000_000 else 0)
+    return sleep_until
+
+
+def awake_wait(clock, sleep, guard_ns=GUARD_NS, awake_budget_ns=AWAKE_BUDGET_NS):
+    """Wait for a monotonic time: sleep until guard_ns before it, then stay awake. Never returns early.
+
+    Only for a thread with real-time scheduling. Staying awake takes the wake-up of the processor and of
+    the scheduler out of the lateness; a normal thread that stays awake is put aside by a busy system for
+    longer than it would have been late (measured: worse than plain_wait with 16 busy processes).
+    A real-time thread that never sleeps is stopped by the system (RLIMIT_RTTIME), so after awake_budget_ns
+    without a sleep it sleeps for a moment, also when a sample is then late: the lateness is reported.
+    """
+    state = {"slept_at": clock()}
+
+    def sleep_until(t_ns):
+        while True:
+            now = clock()
+            left = t_ns - now
+            if left <= 0:
+                return
+            if left > guard_ns:
+                sleep((left - guard_ns) / 1e9)
+                state["slept_at"] = clock()
+            elif now - state["slept_at"] >= awake_budget_ns:
+                sleep(50e-6)
+                state["slept_at"] = clock()
+    return sleep_until
+
+
+def _thread_ids():
+    return sorted(int(name) for name in os.listdir("/proc/self/task"))
+
+
+def _set_policy(tid):
+    os.sched_setscheduler(tid, os.SCHED_FIFO, os.sched_param(RT_PRIORITY))
+
+
+def _set_limit():
+    resource.setrlimit(resource.RLIMIT_RTTIME, (RT_RUNNING_WARN_US, RT_RUNNING_LIMIT_US))
+
+
+def _ask_rtkit(tid):
+    """Ask RealtimeKit to make one thread of this process real time. Returns None, or why not."""
+    try:
+        done = subprocess.run(
+            ["busctl", "--system", "call", "org.freedesktop.RealtimeKit1", "/org/freedesktop/RealtimeKit1",
+             "org.freedesktop.RealtimeKit1", "MakeThreadRealtimeWithPID", "ttu", str(os.getpid()), str(tid),
+             str(RT_PRIORITY)], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError) as error:
+        return "RealtimeKit could not be asked: %s" % error
+    return None if done.returncode == 0 else "RealtimeKit: %s" % (done.stderr.strip() or "status %d" % done.returncode)
+
+
+def make_realtime(thread_ids=_thread_ids, set_policy=_set_policy, ask_rtkit=_ask_rtkit, set_limit=_set_limit):
+    """Give every thread of this process real-time scheduling. Returns (granted, what to say).
+
+    Every thread, not only the one that publishes: a thread left at normal priority can hold the
+    interpreter lock while a busy machine keeps it off the processor, and the publishing thread then
+    waits for it (priority inversion). Call it when all threads exist: after the bus is open and the
+    subscriptions are made. Granted means every thread. It never raises.
+    """
+    try:
+        threads = thread_ids()
+        own, asked, refused, limit_set, ended = 0, 0, None, False, 0
+        for tid in threads:
+            try:
+                set_policy(tid)
+                own += 1
+                continue
+            except ProcessLookupError:
+                ended += 1  # the thread ended since the list was read: nothing to make real time
+                continue
+            except OSError:
+                pass  # no right of its own
+            if not limit_set:
+                set_limit()
+                limit_set = True
+            reason = ask_rtkit(tid)
+            if reason is None:
+                asked += 1
+            else:
+                refused = reason
+        how = " and ".join(text for count, text in ((own, "its own right, first in first out"),
+                                                    (asked, "RealtimeKit, round robin")) if count)
+        threads = threads[ended:]  # only the number is used from here on
+        said = "real time for %d of %d threads" % (own + asked, len(threads))
+        if how:
+            said += " (%s, priority %d)" % (how, RT_PRIORITY)
+        if refused:
+            said += "; refused: %s" % refused
+        return own + asked == len(threads) and bool(threads), said
+    except Exception as error:  # what the machine cannot give is said, never fatal
+        return False, "real time not available: %s" % error
+
+
+def _back_to_normal(*_):
+    """The system warns a real-time thread that ran too long without a sleep: give real time back, go on."""
+    for tid in _thread_ids():
+        try:
+            os.sched_setscheduler(tid, os.SCHED_OTHER, os.sched_param(0))
+        except OSError:
+            pass
+    print("scheduling: real time given back, a thread ran %d ms without a sleep" % (RT_RUNNING_WARN_US // 1000),
+          file=sys.stderr)
+
+
+def lock_memory():
+    """Keep the program's memory in RAM, so that no page has to be read back in the middle of a replay."""
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.mlockall(3) != 0:  # MCL_CURRENT | MCL_FUTURE
+            return "memory not locked (%s)" % os.strerror(ctypes.get_errno())
+        return "memory locked"
+    except Exception as error:
+        return "memory not locked (%s)" % error
+
+
+class Scheduling:
+    """What the command-line program asks of the machine before a replay, and what it was given."""
+
+    def __init__(self):
+        self.realtime = False
+        self.said = "not asked for"
+
+    def prepare(self):
+        signal.signal(signal.SIGXCPU, _back_to_normal)
+        self.realtime, said = make_realtime()
+        self.said = "%s, %s" % (said, lock_memory())
+        if self.realtime:
+            sys.setswitchinterval(SWITCH_INTERVAL_S)
+        else:
+            self.said += "; NOT real time: on a busy machine a sample can leave late"
+        print("scheduling: " + self.said, flush=True)
+
+    def at_the_end(self):
+        """Say it when a thread was not real time at the end: one made later, or real time given back."""
+        if not self.realtime:
+            return
+        normal = 0
+        for tid in _thread_ids():
+            try:
+                normal += os.sched_getscheduler(tid) & ~getattr(os, "SCHED_RESET_ON_FORK", 0) not in (os.SCHED_FIFO, os.SCHED_RR)
+            except OSError:
+                pass
+        if normal:
+            print("scheduling: at the end %d thread(s) were not real time" % normal, flush=True)
+
+    def sleep_until(self, clock):
+        return awake_wait(clock, time.sleep) if self.realtime else plain_wait(clock)
 
 
 class Result:
@@ -131,15 +315,12 @@ def _line(obj):
 
 
 def replay_and_capture(recording_path, capture_path, bus, run_info, ready_wait_ns, tail_ns,
-                       clock=time.monotonic_ns, sleep_until=None, component_started_at_launch=False):
-    """Replay the recording on the bus and write the output capture. Returns a Result."""
-    if sleep_until is None:
-        def sleep_until(t_ns):
-            while True:
-                left = t_ns - clock()
-                if left <= 0:
-                    return
-                time.sleep(min(left, 50_000_000) / 1e9 if left > 2_000_000 else 0)
+                       clock=time.monotonic_ns, sleep_until=None, component_started_at_launch=False, prepare=None):
+    """Replay the recording on the bus and write the output capture. Returns a Result.
+
+    prepare, when given, is called once after the subscriptions are made and before the wait for the
+    component starts: every thread of the bus exists then.
+    """
 
     result = Result()
     missing = [name for name in RUN_INFO_MEMBERS if name not in run_info]
@@ -158,6 +339,14 @@ def replay_and_capture(recording_path, capture_path, bus, run_info, ready_wait_n
     for signal, key in OUTPUT_KEYS.items():
         bus.subscribe(key, capture.callback(signal))
 
+    # The text of every sample is made before the wait, and the garbage collector rests while the samples
+    # go out: nothing but the wait and the call of the bus stands between a sample and its time.
+    texts = [(INPUT_KEYS[sample["signal"]], bus_text(sample["value"])) for sample in samples]
+    if prepare is not None:
+        prepare()
+    if sleep_until is None:
+        sleep_until = plain_wait(clock)
+
     # RP-2: the component was started and its inputs are connected; wait, then take time zero.
     result.launch_ns = clock()
     sleep_until(result.launch_ns + ready_wait_ns)
@@ -166,21 +355,27 @@ def replay_and_capture(recording_path, capture_path, bus, run_info, ready_wait_n
     capture.start(zero)
 
     published, max_lateness, failure = 0, 0, None
-    for sample in samples:  # RP-3, RP-4: each sample once, at zero + t_ns, never early
-        due = zero + sample["t_ns"]
-        sleep_until(due)
-        lateness = clock() - due
-        try:
-            bus.publish(INPUT_KEYS[sample["signal"]], bus_text(sample["value"]))
-        except Exception as error:  # RP-6: stop publishing, the capture is not complete
-            failure = "publishing sample %d (%s) failed: %s" % (published, sample["signal"], error)
-            break
-        published += 1
-        max_lateness = max(max_lateness, lateness)
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        for sample, (key, text) in zip(samples, texts):  # RP-3, RP-4: each sample once, at zero + t_ns, never early
+            due = zero + sample["t_ns"]
+            sleep_until(due)
+            lateness = clock() - due
+            try:
+                bus.publish(key, text)
+            except Exception as error:  # RP-6: stop publishing, the capture is not complete
+                failure = "publishing sample %d (%s) failed: %s" % (published, sample["signal"], error)
+                break
+            published += 1
+            max_lateness = max(max_lateness, lateness)
 
-    # CP-4: stop at or after the end of the recording.
-    if failure is None:
-        sleep_until(zero + end["end_ns"] + tail_ns)
+        # CP-4: stop at or after the end of the recording.
+        if failure is None:
+            sleep_until(zero + end["end_ns"] + tail_ns)
+    finally:
+        if collecting:
+            gc.enable()
     stop_ns = clock() - zero
     received = capture.stop()
 
@@ -265,10 +460,20 @@ def main(argv):
         print("refusing to overwrite %s" % args.capture, file=sys.stderr)
         return 2
     bus = ZenohBus(args.zenoh_config)
+    scheduling = Scheduling()
+    waits = {}
+
+    def sleep_until(t_ns):  # chosen at the first wait: after prepare, when it is known what was granted
+        if "wait" not in waits:
+            waits["wait"] = scheduling.sleep_until(time.monotonic_ns)
+        waits["wait"](t_ns)
+
     try:
         result = replay_and_capture(args.recording, args.capture, bus, run_info,
                                     ready_wait_ns=int(args.ready_wait_s * 1e9), tail_ns=int(args.tail_s * 1e9),
-                                    component_started_at_launch=args.component_started_at_launch)
+                                    component_started_at_launch=args.component_started_at_launch,
+                                    sleep_until=sleep_until, prepare=scheduling.prepare)
+        scheduling.at_the_end()
     finally:
         bus.close()
     if not result.accepted:
